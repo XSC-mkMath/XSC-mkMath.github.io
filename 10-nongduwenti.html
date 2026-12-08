@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>小升初数学考点合集 · 应用题 · 浓度问题</title>
+<style>
+/* ===========================================================================
+   _core.css —— 领域组件的共享结构样式（被 build.py 在每套主题之前加载）
+   ---------------------------------------------------------------------------
+   契约：本文件是「新增领域块」的唯一结构样式来源。所有规则只用 CSS 变量表达，
+   因此换主题时只需在主题文件的 :root 里改变量、或补领域组件选择器覆盖，无需重写
+   整块。经典排版（正文/标题/表格/图/公式/callout/定理族）仍由各主题自带；本文件
+   只补 multi-style 时代没有的调研组件：图表、KPI 卡、风险条款卡、内容盒、方案对比
+   卡、技术流程节点。
+
+   变量分层：
+   - 主题应定义的基础变量（--color-text / --color-muted / --color-accent /
+     --color-rule / --color-bg 等）本文件只「使用」，不定义。
+   - 领域组件专属变量（--chart-1..8 图表色板、--sem-pos/warn/neg 语义色、
+     --chart-height 画布高度）在此给出无障碍默认值；主题可在自己的 :root 覆盖。
+     因为主题在 core 之后加载，同为 :root 的覆盖会生效。
+   =========================================================================== */
+
+:root {
+  /* 分类图表色板：默认 Okabe-Ito 无障碍 8 色（色盲友好、灰度可分辨）。 */
+  --chart-1: #0072B2;
+  --chart-2: #E69F00;
+  --chart-3: #009E73;
+  --chart-4: #CC79A7;
+  --chart-5: #56B4E9;
+  --chart-6: #D55E00;
+  --chart-7: #F0E442;
+  --chart-8: #999999;
+  /* 语义色：正面/中性提示/负面（风险分级、KPI 涨跌都复用，去 emoji 靠颜色）。 */
+  --sem-pos:  #1f8a5b;
+  --sem-warn: #c98a1a;
+  --sem-neg:  #c0392b;
+  /* 图表画布默认高度（可被 --extra-css 或主题覆盖）。 */
+  --chart-height: 400px;
+  /* 外链色：[ID](url) 渲染为 <a class="ref">[ID]</a> 的统一配色，
+     主题可在自己的 :root 覆盖以贴合主题色。 */
+  --ref-color: #1a73e8;
+}
+
+/* 页眉日期是页眉署名行的子元素；多数主题只样式化 .doc-byline，这里给 .doc-date
+   一个跨主题的默认颜色（主题若自定义会覆盖它），使 class 契约完整。 */
+.doc-byline .doc-date { color: var(--color-muted); }
+
+/* --- 外链：[ID](url) → <a class="ref" href="url" rel="noopener" target="_blank">[ID]</a) -
+   build.py 给所有外链 markdown 链接打 .ref 并把显示文本包成 [ID]；这里只给结构样式：
+   用 --ref-color 上色、缩小字号、去下划线/底边（与各主题 a { border-bottom } 区分开）。
+   类选择器优先级高于元素选择器 a，故主题里的 a 规则不会盖掉它；主题可在 :root 覆盖
+   --ref-color 以贴合自身配色。 */
+.ref {
+  color: var(--ref-color);
+  text-decoration: none;
+  border-bottom: none;
+  font-size: .85em;
+  white-space: nowrap;
+}
+
+/* --- 表格自适应：宽表横向滚动，不撑破正文宽度（PC 与移动端一致） ---------- */
+/* build.py 把每张 <table> 包进 <div class="table-scroll">。窄表正常铺满 100%；
+   列多 / 长 token 使表格 min-content 超过正文宽度时，在此处横向滚动，正文整体
+   宽度与边距不被撑破。不强制 white-space:nowrap，让单元格文字优先换行自适应，
+   只在确有不可断内容时才滚动。 */
+.table-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  width: 100%;
+}
+.table-scroll > table { margin-top: 0; }
+.table-scroll > table > caption { caption-side: top; }
+
+/* --- 图表（ECharts 画布 + 标题；配色由 build.py 的 init 脚本注入） --------- */
+.chart-figure { margin: 1.8em 0; }
+.chart-title {
+  font-weight: 700; color: var(--color-text); font-size: .96rem;
+  margin: 0 0 .5em; text-align: center;
+}
+.chart-title .fignum { color: var(--color-accent); }
+.chart {
+  width: 100%; height: var(--chart-height); min-height: 240px;
+}
+
+/* --- KPI 卡片 / 网格 ------------------------------------------------------ */
+.kpi-grid {
+  display: grid; gap: .9rem; margin: 1.4em 0;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+}
+.kpi-card {
+  padding: 1rem 1.1rem; border-radius: 10px;
+  background: color-mix(in srgb, var(--color-accent) 5%, var(--color-bg));
+  border: 1px solid var(--color-rule);
+  border-top: 3px solid var(--color-accent);
+}
+.kpi-trend-up   { border-top-color: var(--sem-pos); }
+.kpi-trend-down { border-top-color: var(--sem-neg); }
+.kpi-value {
+  font-size: 1.7rem; font-weight: 700; line-height: 1.15;
+  color: var(--color-text); letter-spacing: -.01em;
+}
+.kpi-label { font-size: .82rem; color: var(--color-muted); margin-top: .25rem; }
+.kpi-delta {
+  display: inline-block; margin-top: .5rem; font-size: .8rem; font-weight: 600;
+  padding: .08em .5em; border-radius: 999px;
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+.kpi-delta.kpi-up   { color: var(--sem-pos); }
+.kpi-delta.kpi-down { color: var(--sem-neg); }
+.kpi-delta.kpi-flat { color: var(--color-muted); }
+.kpi-note { font-size: .85rem; color: var(--color-muted); margin-top: .5rem; }
+.kpi-note p { margin: .2em 0; }
+
+/* --- 风险条款卡（彩色左边框替代 emoji；等级 risk-high/medium/low） -------------------------------------- */
+.clause-card {
+  margin: 1.2em 0; padding: .9em 1.1em; border-radius: 0 8px 8px 0;
+  background: color-mix(in srgb, var(--color-rule) 22%, var(--color-bg));
+  border-left: 4px solid var(--color-muted);
+}
+.clause-card.risk-high   { border-left-color: var(--sem-neg); }
+.clause-card.risk-medium { border-left-color: var(--sem-warn); }
+.clause-card.risk-low    { border-left-color: var(--sem-pos); }
+.clause-head { margin: 0 0 .4em; font-weight: 700; }
+
+/* --- 内容盒：核心发现 / 研究方法 / 行动建议 / 局限 ------------------------ */
+.content-box {
+  margin: 1.4em 0; padding: 1em 1.2em; border-radius: 8px;
+  background: color-mix(in srgb, var(--color-accent) 4%, var(--color-bg));
+  border: 1px solid var(--color-rule); border-left: 4px solid var(--color-accent);
+}
+.content-box .box-title {
+  margin: 0 0 .5em; font-weight: 700; color: var(--color-accent);
+  font-size: .95rem; letter-spacing: .01em;
+}
+.content-box p:last-child, .content-box ul:last-child, .content-box ol:last-child { margin-bottom: 0; }
+.box-keyfindings { border-left-color: var(--color-accent); }
+.box-keyfindings .box-title { color: var(--color-accent); }
+.box-methodology { border-left-color: var(--color-muted); }
+.box-methodology .box-title { color: var(--color-muted); }
+.box-recommendations { border-left-color: var(--sem-pos); }
+.box-recommendations .box-title { color: var(--sem-pos); }
+.box-limitations { border-left-color: var(--sem-warn); }
+.box-limitations .box-title { color: var(--sem-warn); }
+
+/* --- 方案对比卡 ---------------------------------------------------------- */
+.method-grid {
+  display: grid; gap: 1rem; margin: 1.4em 0;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+}
+.method-card {
+  padding: 1rem 1.1rem; border: 1px solid var(--color-rule); border-radius: 10px;
+  background: var(--color-bg);
+}
+.method-title {
+  margin: 0 0 .6em; font-weight: 700; color: var(--color-accent);
+  padding-bottom: .35em; border-bottom: 1px solid var(--color-rule);
+}
+.method-pros, .method-cons { margin: .6em 0; }
+.proscons-title { margin: 0 0 .2em; font-weight: 700; font-size: .85rem; }
+.method-pros .proscons-title { color: var(--sem-pos); }
+.method-cons .proscons-title { color: var(--sem-neg); }
+.method-pros ul, .method-cons ul { margin: .2em 0 .2em 1.2em; }
+
+/* --- 技术流程（横向节点 + CSS 箭头，去 emoji） --------------------------- */
+.tech-flow {
+  display: flex; flex-wrap: wrap; align-items: stretch; gap: .4rem;
+  margin: 1.4em 0;
+}
+.tech-node {
+  flex: 1 1 150px; min-width: 130px; padding: .8em 1em;
+  border: 1px solid var(--color-rule); border-radius: 8px;
+  background: color-mix(in srgb, var(--color-accent) 5%, var(--color-bg));
+}
+.tech-node-title { margin: 0 0 .3em; font-weight: 700; color: var(--color-accent); }
+.tech-node p { margin: .2em 0; font-size: .9rem; }
+.tech-arrow {
+  align-self: center; flex: 0 0 auto; width: 0; height: 0;
+  border-top: 7px solid transparent; border-bottom: 7px solid transparent;
+  border-left: 11px solid var(--color-muted);
+}
+
+@media (max-width: 640px) {
+  .tech-flow { flex-direction: column; }
+  .tech-arrow {
+    align-self: center; border-left: 7px solid transparent;
+    border-right: 7px solid transparent; border-top: 11px solid var(--color-muted);
+    border-bottom: 0;
+  }
+}
+
+@media print {
+  .chart { break-inside: avoid; }
+  .kpi-card, .clause-card, .method-card, .content-box, .tech-node { break-inside: avoid; }
+  .table-scroll { overflow: visible; }   /* PDF 不滚动：表格原样排出，由分页处理 */
+}
+
+
+/* ===========================================================================
+   quanta.css —— 科学主题 · 现代科普杂志（Quanta / Nautilus 气质）
+   ---------------------------------------------------------------------------
+   设计语言：纯白版面上「几何无衬线标题 + 衬线正文」的经典科学杂志混排；
+   鸢尾紫主色，紫→青短渐变作为全篇唯一装饰母题（标题区顶带、章节下划线、
+   摘要左缘）；圆角软卡片、明快而不闹的八色图表板。理性、好奇、有生气——
+   科技趋势、前沿研究、科普长文的首选。
+
+   自包含主题：在 _core.css 之后加载，完整覆盖全部领域组件，
+   与 build.py 的 class 契约（reference/render/markup.md）完全一致。
+   =========================================================================== */
+
+:root {
+  --font-body: "Charter", "Iowan Old Style", Georgia, "Noto Serif CJK SC", "Source Han Serif SC", "Songti SC", serif;
+  --font-head: "Avenir Next", "Avenir", Futura, "Trebuchet MS", -apple-system, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  --font-mono: "SFMono-Regular", Menlo, Consolas, "Noto Sans Mono CJK SC", monospace;
+
+  --color-text: #1b1e27;
+  --color-muted: #676e80;
+  --color-accent: #4b3fd6;            /* 鸢尾紫 */
+  --color-accent-soft: #f1f0fd;
+  --color-spark: #0aa4b4;             /* 渐变终点：数据青 */
+  --color-rule: #e5e7ef;
+  --color-bg: #ffffff;
+
+  --measure: 55rem;
+  --base-size: 17px;
+  --leading: 1.72;
+
+  /* 图表色板：鸢尾紫锚定的明快科学色，灰度可分辨 */
+  --chart-1: #4b3fd6;
+  --chart-2: #0aa4b4;
+  --chart-3: #f5a524;
+  --chart-4: #ee5b6a;
+  --chart-5: #2fa34f;
+  --chart-6: #9755c9;
+  --chart-7: #5e6b85;
+  --chart-8: #b3b8c6;
+
+  --sem-pos: #1d8a48;
+  --sem-warn: #cf8409;
+  --sem-neg: #d63d54;
+  --ref-color: #4b3fd6;
+  --chart-height: 390px;
+
+  --grad: linear-gradient(90deg, var(--color-accent) 0%, var(--color-spark) 100%);
+}
+
+html { background: #f2f3f7; }
+body {
+  margin: 0;
+  color: var(--color-text);
+  background: var(--color-bg);
+  font: var(--base-size)/var(--leading) var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+.report {
+  max-width: var(--measure);
+  margin: 0 auto;
+  padding: 4rem 3rem 6rem;
+  background: var(--color-bg);
+  box-shadow: 0 2px 30px rgba(30, 30, 60, 0.07);
+}
+
+/* --- 标题区：渐变顶带 + 几何大题 + 衬线斜体副题 ----------------------------- */
+.doc-header {
+  margin-bottom: 2.8rem;
+  padding-bottom: 1.8rem;
+  border-bottom: 1px solid var(--color-rule);
+}
+.doc-header::before {
+  content: "";
+  display: block;
+  width: 76px;
+  height: 7px;
+  border-radius: 4px;
+  background: var(--grad);
+  margin-bottom: 1.7rem;
+}
+.doc-title {
+  font-family: var(--font-head);
+  font-size: clamp(2.2rem, 5.2vw, 3.1rem);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.022em;
+  margin: 0 0 0.7rem;
+  color: var(--color-text);
+}
+.doc-subtitle {
+  font-size: 1.28rem;
+  font-style: italic;
+  color: var(--color-muted);
+  line-height: 1.45;
+  margin: 0 0 1.2rem;
+  max-width: 42rem;
+}
+.doc-byline {
+  font-family: var(--font-head);
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.13em;
+  color: var(--color-muted);
+  margin: 1.2rem 0 0;
+}
+.doc-author { color: var(--color-accent); }
+.doc-byline .doc-date { color: var(--color-muted); }
+
+/* --- 摘要：导语——大号衬线 + 渐变左缘 ---------------------------------------- */
+.abstract {
+  margin: 0 0 3rem;
+  padding: 0.4rem 0 0.4rem 1.6rem;
+  border-left: 4px solid transparent;
+  border-image: linear-gradient(180deg, var(--color-accent), var(--color-spark)) 1;
+}
+.abstract-title {
+  font-family: var(--font-head);
+  font-size: 0.74rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  color: var(--color-accent);
+  margin: 0 0 0.7rem;
+}
+.abstract p {
+  font-size: 1.12rem;
+  line-height: 1.62;
+  color: #3c4152;
+  margin: 0 0 0.7rem;
+}
+.abstract p:last-child { margin-bottom: 0; }
+
+/* --- 章节标题：几何无衬线 + 渐变短下划线 --------------------------------------- */
+.doc-body h1, .doc-body h2, .doc-body h3, .doc-body h4 {
+  font-family: var(--font-head);
+  font-weight: 800;
+  line-height: 1.22;
+  letter-spacing: -0.012em;
+  color: var(--color-text);
+  margin: 2.5em 0 0.7em;
+}
+.doc-body h1 { font-size: 1.65rem; }
+.doc-body h1::after {
+  content: "";
+  display: block;
+  width: 42px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--grad);
+  margin-top: 0.4em;
+}
+.doc-body h2 { font-size: 1.3rem; }
+.doc-body h3 { font-size: 1.1rem; }
+.doc-body h4 {
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--color-muted);
+}
+.secnum { color: var(--color-accent); margin-right: 0.5em; font-variant-numeric: tabular-nums; }
+
+/* --- 正文 ------------------------------------------------------------------------ */
+.doc-body p { margin: 0 0 1.1rem; }
+ul, ol { margin: 0.65em 0 1.2em 1.45em; padding: 0; }
+li { margin: 0.4em 0; }
+li::marker { color: var(--color-accent); }
+
+a {
+  color: var(--color-accent);
+  text-decoration: none;
+  border-bottom: 1px solid rgba(75, 63, 214, 0.3);
+}
+a:hover { border-bottom-color: var(--color-accent); }
+a.xref { font-family: var(--font-head); font-size: 0.94em; font-weight: 700; border-bottom: none; }
+a.ref { border-bottom: none; }
+.xref-broken { color: var(--sem-neg); font-weight: 700; background: #fdedee; padding: 0 0.25em; }
+
+/* --- callout：软圆角雾面卡 ---------------------------------------------------------- */
+.callout {
+  margin: 1.7em 0;
+  padding: 1.15em 1.4em;
+  background: #f6f7fa;
+  border-radius: 12px;
+  border: 1px solid var(--color-rule);
+}
+.callout-title {
+  font-family: var(--font-head);
+  font-weight: 800;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  margin: 0 0 0.55em;
+  color: var(--color-muted);
+}
+.callout p:last-child, .callout ul:last-child, .callout ol:last-child { margin-bottom: 0; }
+.note    { background: var(--color-accent-soft); border-color: #ddd9f8; }
+.note .callout-title { color: var(--color-accent); }
+.info    { background: #ecf8fa; border-color: #cfeef2; }
+.info .callout-title { color: #0a7f8c; }
+.tip, .takeaway { background: #edf8f0; border-color: #d3ecdb; }
+.tip .callout-title, .takeaway .callout-title { color: var(--sem-pos); }
+.warning { background: #fdf1ec; border-color: #f6d9cd; }
+.warning .callout-title { color: #c4570f; }
+.summary { background: #f6f7fa; }
+.summary .callout-title { color: var(--color-accent); }
+
+/* --- 定理族：定义卡 ------------------------------------------------------------------- */
+.theorem-block {
+  margin: 1.7em 0;
+  padding: 1.1em 1.4em;
+  background: var(--color-accent-soft);
+  border: 1px solid #ddd9f8;
+  border-radius: 12px;
+}
+.thm-title { margin: 0 0 0.4em; }
+.thm-head {
+  font-family: var(--font-head);
+  font-weight: 800;
+  font-size: 0.88em;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--color-accent);
+}
+.proof { margin: 1.2em 0; color: var(--color-muted); }
+.proof-title { display: inline; font-style: italic; font-weight: 700; margin-right: 0.4em; }
+.proof-title + * { display: inline; }
+.qed { float: right; color: var(--color-muted); }
+
+/* --- 图 ----------------------------------------------------------------------------------- */
+.figure { margin: 2.2em 0; text-align: center; }
+.figure img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 12px;
+  box-shadow: 0 4px 20px rgba(30, 30, 60, 0.1);
+}
+figcaption {
+  font-family: var(--font-head);
+  font-size: 0.82rem;
+  color: var(--color-muted);
+  margin-top: 0.9em;
+}
+figcaption p { display: inline; margin: 0; }
+.fignum { font-weight: 800; color: var(--color-accent); margin-right: 0.3em; }
+
+/* --- 表格 ------------------------------------------------------------------------------------ */
+table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 1.9em 0;
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+caption {
+  caption-side: top;
+  text-align: left;
+  font-family: var(--font-head);
+  font-size: 0.82rem;
+  color: var(--color-muted);
+  margin-bottom: 0.6em;
+}
+.tabnum { font-weight: 800; color: var(--color-accent); }
+th, td { padding: 0.62em 0.95em; text-align: left; border-bottom: 1px solid var(--color-rule); }
+thead th {
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+  font-family: var(--font-head);
+  font-weight: 800;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  border-bottom: 2px solid #ddd9f8;
+}
+thead th:first-child { border-radius: 8px 0 0 0; }
+thead th:last-child { border-radius: 0 8px 0 0; }
+tbody tr:hover { background: #f8f8fd; }
+
+/* --- 公式 -------------------------------------------------------------------------------------- */
+.math-block { margin: 1.5em 0; text-align: center; position: relative; overflow-x: auto; }
+.eqnum { position: absolute; right: 0; top: 50%; transform: translateY(-50%); color: var(--color-muted); }
+
+/* --- 代码与引用 ---------------------------------------------------------------------------------- */
+pre.code {
+  font-family: var(--font-mono);
+  font-size: 0.84rem;
+  line-height: 1.55;
+  background: #1e2130;
+  color: #e5e9f4;
+  padding: 1.1em 1.3em;
+  border-radius: 12px;
+  overflow-x: auto;
+}
+code {
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+  background: #eff0f6;
+  padding: 0.12em 0.4em;
+  border-radius: 5px;
+}
+pre.code code { background: none; padding: 0; }
+blockquote {
+  margin: 2.2em 0;
+  padding: 0 1.5em;
+  border: none;
+  text-align: center;
+  font-size: 1.3rem;
+  line-height: 1.5;
+  font-style: italic;
+  color: var(--color-accent);
+}
+blockquote p { margin: 0 0 0.5em; }
+hr { border: none; margin: 3em auto; width: 76px; height: 4px; border-radius: 2px; background: var(--grad); opacity: 0.55; }
+
+/* --- 图表 ------------------------------------------------------------------------------------------ */
+.chart-figure { margin: 2.1em 0; }
+.chart-title {
+  font-family: var(--font-head);
+  font-weight: 800;
+  font-size: 0.92rem;
+  color: var(--color-text);
+  margin: 0 0 0.7em;
+  text-align: center;
+}
+.chart-title .fignum { color: var(--color-accent); margin-right: 0.3em; }
+.chart { width: 100%; height: var(--chart-height); min-height: 240px; }
+
+/* --- KPI 卡片 ---------------------------------------------------------------------------------------- */
+.kpi-grid {
+  display: grid;
+  gap: 1rem;
+  margin: 1.8em 0;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+}
+.kpi-card {
+  padding: 1.15rem 1.25rem 1.05rem;
+  background: #fbfbfe;
+  border: 1px solid var(--color-rule);
+  border-radius: 14px;
+  border-top: 4px solid var(--color-accent);
+  box-shadow: 0 2px 10px rgba(30, 30, 60, 0.05);
+}
+.kpi-trend-up   { border-top-color: var(--sem-pos); }
+.kpi-trend-down { border-top-color: var(--sem-neg); }
+.kpi-trend-flat { border-top-color: var(--color-muted); }
+.kpi-value {
+  font-family: var(--font-head);
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  color: var(--color-text);
+  font-variant-numeric: tabular-nums;
+}
+.kpi-label {
+  font-family: var(--font-head);
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.11em;
+  color: var(--color-muted);
+  margin-top: 0.4rem;
+}
+.kpi-delta {
+  display: inline-block;
+  margin-top: 0.55rem;
+  font-family: var(--font-head);
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 0.14em 0.65em;
+  border-radius: 999px;
+  font-variant-numeric: tabular-nums;
+  background: #eef0f4;
+}
+.kpi-delta.kpi-up   { color: var(--sem-pos); background: #e2f4e8; }
+.kpi-delta.kpi-down { color: var(--sem-neg); background: #fbe8ea; }
+.kpi-delta.kpi-flat { color: var(--color-muted); }
+.kpi-note { font-size: 0.84rem; color: var(--color-muted); margin-top: 0.5rem; }
+.kpi-note p { margin: 0.2em 0; }
+
+/* --- 风险条款卡 ---------------------------------------------------------------------------------------- */
+.clause-card {
+  margin: 1.5em 0;
+  padding: 1.05em 1.35em;
+  background: #f8f9fb;
+  border: 1px solid var(--color-rule);
+  border-left: 4px solid var(--color-muted);
+  border-radius: 0 12px 12px 0;
+}
+.clause-card.risk-high   { border-left-color: var(--sem-neg); background: #fdf3f4; }
+.clause-card.risk-medium { border-left-color: var(--sem-warn); background: #fdf7ea; }
+.clause-card.risk-low    { border-left-color: var(--sem-pos); background: #f0f9f3; }
+.clause-card p:last-child { margin-bottom: 0; }
+.clause-head { margin: 0 0 0.5em; font-family: var(--font-head); font-weight: 800; }
+
+/* --- 内容盒 --------------------------------------------------------------------------------------------- */
+.content-box {
+  margin: 1.8em 0;
+  padding: 1.2rem 1.45rem;
+  background: #fbfbfe;
+  border: 1px solid var(--color-rule);
+  border-radius: 14px;
+  position: relative;
+  overflow: hidden;
+}
+.content-box::before {                /* 左缘渐变细带 */
+  content: "";
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 5px;
+  background: linear-gradient(180deg, var(--color-accent), var(--color-spark));
+}
+.content-box .box-title {
+  margin: 0 0 0.6em;
+  font-family: var(--font-head);
+  font-weight: 800;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  color: var(--color-accent);
+}
+.content-box p:last-child, .content-box ul:last-child, .content-box ol:last-child { margin-bottom: 0; }
+.box-keyfindings::before     { background: linear-gradient(180deg, var(--color-accent), var(--color-spark)); }
+.box-methodology::before     { background: var(--color-muted); }
+.box-methodology .box-title  { color: var(--color-muted); }
+.box-recommendations::before { background: var(--sem-pos); }
+.box-recommendations .box-title { color: var(--sem-pos); }
+.box-limitations::before     { background: var(--sem-warn); }
+.box-limitations .box-title  { color: var(--sem-warn); }
+
+/* --- 方案对比卡 -------------------------------------------------------------------------------------------- */
+.method-grid {
+  display: grid;
+  gap: 1.1rem;
+  margin: 1.8em 0;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+}
+.method-card {
+  padding: 1.2rem 1.35rem;
+  background: #fff;
+  border: 1px solid var(--color-rule);
+  border-radius: 14px;
+  box-shadow: 0 2px 10px rgba(30, 30, 60, 0.05);
+}
+.method-title {
+  margin: 0 0 0.7em;
+  font-family: var(--font-head);
+  font-weight: 800;
+  font-size: 1.02rem;
+  color: var(--color-text);
+  padding-bottom: 0.5em;
+  border-bottom: 2px solid transparent;
+  border-image: var(--grad) 1;
+  border-image-slice: 0 0 1 0;
+}
+.method-pros, .method-cons { margin: 0.7em 0; }
+.proscons-title {
+  margin: 0 0 0.3em;
+  font-family: var(--font-head);
+  font-weight: 800;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.13em;
+}
+.method-pros .proscons-title { color: var(--sem-pos); }
+.method-cons .proscons-title { color: var(--sem-neg); }
+.method-pros ul, .method-cons ul { margin: 0.2em 0 0.2em 1.25em; }
+
+/* --- 技术流程 ------------------------------------------------------------------------------------------------ */
+.tech-flow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 0.6rem;
+  margin: 1.8em 0;
+}
+.tech-node {
+  flex: 1 1 150px;
+  min-width: 130px;
+  padding: 0.9em 1.1em;
+  background: linear-gradient(160deg, #fff 0%, var(--color-accent-soft) 100%);
+  border: 1px solid #ddd9f8;
+  border-radius: 12px;
+}
+.tech-node-title {
+  margin: 0 0 0.35em;
+  font-family: var(--font-head);
+  font-weight: 800;
+  font-size: 0.88rem;
+  color: var(--color-accent);
+}
+.tech-node p { margin: 0.2em 0; font-size: 0.86rem; color: var(--color-muted); }
+.tech-arrow {
+  align-self: center;
+  flex: 0 0 auto;
+  width: 0; height: 0;
+  border-top: 7px solid transparent;
+  border-bottom: 7px solid transparent;
+  border-left: 11px solid var(--color-accent);
+}
+
+/* --- 响应式 ----------------------------------------------------------------------------------------------------- */
+@media (max-width: 640px) {
+  .report { padding: 2.4rem 1.2rem 3.5rem; }
+  .doc-title { font-size: 2rem; }
+  .abstract p { font-size: 1.04rem; }
+  .kpi-grid { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
+  .method-grid { grid-template-columns: 1fr; }
+  .tech-flow { flex-direction: column; }
+  .tech-arrow {
+    align-self: center;
+    border-left: 7px solid transparent;
+    border-right: 7px solid transparent;
+    border-top: 11px solid var(--color-accent);
+    border-bottom: 0;
+  }
+}
+
+/* --- 打印 --------------------------------------------------------------------------------------------------------- */
+@media print {
+  html, body { background: #fff; }
+  .report { padding: 0; max-width: none; box-shadow: none; }
+  .doc-body h1, .doc-body h2, .doc-body h3 { break-after: avoid; }
+  .kpi-card, .clause-card, .method-card, .content-box, .tech-node, .figure img { break-inside: avoid; }
+  .chart { break-inside: avoid; }
+  .figure img, .kpi-card, .method-card { box-shadow: none; }
+  pre.code { background: #f4f4f4; color: #222; border: 1px solid var(--color-rule); }
+  a { color: var(--color-text); border-bottom: none; }
+}
+
+
+/* ===========================================================================
+   _polish.css —— 通用打磨层（非主题；下划线开头，不进入 --list-styles）
+   ---------------------------------------------------------------------------
+   由 build.py 在每次渲染时自动加载，级联固定为：
+       _core.css → 主题 → 本文件 → 可选 --extra-css
+   职责：跨主题一致的细节修正，不改变任何主题的气质。只做五类事：
+   数字排版（等宽对齐）、外链观感、嵌套列表间距、宽表滚动与图片兜底、
+   打印分页与可达性。全部规则变量驱动 / 低特异性，任何主题都可安全叠加；
+   主题如需不同行为，用更高特异性选择器或 --extra-css 覆盖即可。
+   =========================================================================== */
+
+/* --- 1. 数字排版：表格与 KPI 的数字一律等宽对齐 --------------------------- */
+td, th { font-variant-numeric: tabular-nums lining-nums; }
+.kpi-value, .kpi-delta, .eqnum, .secnum { font-variant-numeric: tabular-nums lining-nums; }
+
+/* --- 2. 外链：上标化处理，弱化对行文的打断 ----------------------------- */
+.ref {
+  /* font-size: 0.78em;
+  vertical-align: 0.28em;
+  line-height: 0; */
+  padding: 0 0.08em;
+}
+
+/* --- 3. 嵌套列表：子列表收紧上下间距（引擎支持嵌套后各主题的统一默认） ------ */
+li > ul, li > ol { margin: 0.25em 0 0.35em 1.25em; }
+
+/* --- 4. 图片与画布的兜底约束、宽表滚动条观感 -------------------------------- */
+img { max-width: 100%; height: auto; }
+.chart > canvas, .chart > div { max-width: 100%; }
+.table-scroll { scrollbar-width: thin; }
+.table-scroll::-webkit-scrollbar { height: 8px; }
+.table-scroll::-webkit-scrollbar-thumb {
+  background: var(--color-rule, #ccc);
+  border-radius: 4px;
+}
+
+/* --- 5. 可达性：键盘焦点可见 -------------------------------------------------- */
+a:focus-visible {
+  outline: 2px solid var(--color-accent, #06c);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+/* --- 6. 打印与 PDF：孤行/寡行、标题吸附、页边距、跨页表头 ---------------------- */
+@media print {
+  @page { margin: 18mm 16mm; }
+  p, li { orphans: 3; widows: 3; }
+  .doc-body h1, .doc-body h2, .doc-body h3, .doc-body h4 { break-after: avoid; }
+  .chart-figure, .figure, .math-block, .theorem-block,
+  .kpi-grid, .method-grid, .tech-flow { break-inside: avoid; }
+  .doc-header { break-after: avoid; }
+  thead { display: table-header-group; }   /* 跨页表格重复表头 */
+  .ref { color: inherit; }                 /* 打印时外链不抢焦点 */
+}
+
+
+/** 柔和字体 + 三色语义块 + 配图紧凑（叠加层，不改主题底色） **/
+@import url('https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.7.0/style.css');
+
+:root {
+  --font-body: "LXGW WenKai", "LXGW WenKai GB", "霞鹜文楷", "Kaiti SC", "KaiTi",
+               "Source Han Serif SC", "Noto Serif CJK SC", "Songti SC", "SimSun", serif;
+  --font-head: "LXGW WenKai", "LXGW WenKai GB", "霞鹜文楷", "Kaiti SC", "KaiTi",
+               "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+body { letter-spacing: 0.01em; }
+h1, h2, h3, h4 { letter-spacing: 0.02em; }
+
+/* 琥珀：解题关键与口诀 */
+.keypoint.callout { background:#fff6e2; border:1px solid #f0d9a6; border-left:7px solid #f5a524;
+                    border-radius:10px; padding:1.05em 1.3em; }
+.keypoint .callout-title { color:#9a5c00; text-transform:none; letter-spacing:.06em; font-size:.92rem; }
+.keypoint strong { color:#8a5200; }
+
+/* 青绿：经典例题 */
+.example-box.callout { background:#e9f6f8; border:1px solid #bfe0e6; border-left:7px solid #0aa4b4;
+                       border-radius:14px; padding:1.3em 1.5em; }
+.example-box .callout-title { color:#08646f; text-transform:none; letter-spacing:.06em; font-size:.98rem; }
+.example-box h3, .example-box h4 { display:none; }
+.callout table { background:#ffffff; }
+
+/* 红：易错提醒 */
+.pitfall.callout { background:#fdeef0; border:1px solid #f4c9cf; border-left:7px solid #ee5b6a;
+                   border-radius:10px; padding:1.05em 1.3em; }
+.pitfall .callout-title { color:#a3242f; text-transform:none; letter-spacing:.06em; font-size:.92rem; }
+.pitfall strong { color:#8f1f29; }
+
+/* 配图：按原始尺寸显示，同组并排 */
+.example-box img, .callout img, p img {
+  width: auto !important; height: auto !important;
+  max-width: 170px; max-height: 110px;
+  display: inline-block; vertical-align: middle;
+  margin: 2px 4px; padding: 2px 3px;
+  background:#fff; border:1px solid #dfe3ee; border-radius:6px;
+}
+p:has(> img) { display:flex; flex-wrap:wrap; align-items:center; gap:4px 12px; margin:.55em 0; }
+p:has(> img) > span, p:has(> img) > strong { flex:0 0 auto; }
+p:has(> img:only-child) img { max-width:300px; max-height:170px; }
+
+
+/* ===== 数学公式排版：与正文同号，仅保证分式为上下结构 ===== */
+.math-inline,
+.math-inline mjx-container,
+mjx-container { font-size: 1em !important; }
+.math-inline mjx-mfrac { font-size: 1em !important; }
+.math-inline mjx-msup, .math-inline mjx-msub { font-size: 0.75em !important; }
+.math-block mjx-container { font-size: 1.08em !important; }
+.math-inline { line-height: 1.75; }
+
+</style>
+</head>
+<body>
+<article class="report">
+<header class="doc-header">
+<h1 class="doc-title">小升初数学考点合集 · 应用题 · 浓度问题</h1>
+</header>
+
+<div class="doc-body">
+<blockquote><p>本册出自《奥数考点手册与经典例题》按大纲排序版，可单独打开复习或打印。 本册共 1 个模块：考点 42　浓度问题。</p></blockquote>
+<blockquote><p>大纲：应用题·浓度问题（浓度本体）</p></blockquote>
+<h1 id="sec-1">考点 42　浓度问题（第 178 页）</h1>
+<p>将糖溶于水就得到了糖水，糖水甜的程度由糖与糖水二者质量的比值决定。糖与糖水质量的比值叫糖水的浓度，这个比值一般写成百分数。其中糖叫<strong>溶质</strong>，水叫<strong>溶剂</strong>，糖水叫<strong>溶液</strong>。不光糖水，日常生活中的盐水、酒精等溶液都存在浓度问题。</p>
+<p><strong>1. 浓度问题相关公式</strong></p>
+<div class="table-scroll"><table><thead><tr><th>关系式</th><th>表达式</th></tr></thead><tbody><tr><td>溶液</td><td>溶质 + 溶剂</td></tr><tr><td>浓度</td><td>溶质 ÷ 溶液 × 100% = 溶质 ÷（溶质 + 溶剂）× 100%</td></tr></tbody></table></div>
+<p><strong>2. 解决浓度问题常用方法</strong></p>
+<ol><li>公式法</li><li>根据题意列方程解决浓度问题</li><li>十字交叉法：可用于溶液浓度的计算，例如溶液的稀释、浓缩或混合等</li><li>浓度三角法：</li></ol>
+<pre class="code"><code>            混合浓度 z%
+           /          \
+     x-z /              \ z-y
+        /                \
+  甲溶液浓度 x%      乙溶液浓度 y%
+        \                /
+        z-y \          / x-z
+             \        /
+        甲溶液质量 : 乙溶液质量</code></pre>
+<p>即：甲溶液质量 : 乙溶液质量 = (z - y) : (x - z)</p>
+<div class="example-box callout" id="example-box-1"><p class="callout-title">经典例题｜解答题 · 较难</p><p><strong>题目</strong>：将浓度为60%的盐水溶液400克和浓度为24%的盐水溶液500克混合后，倒出100克，再加入200克水，新的盐水溶液的浓度为多少？</p>
+<p><strong>解题过程</strong></p>
+<p>解：400×60%+500×24% =240+120 =360(克)， 360×(1- 100 900 )÷(400+500-100+200) =360× 800 900 ÷1000 =32%，</p>
+<p><strong>答</strong>：新的盐水溶液的浓度为32%．</p>
+<p><strong>方法点拨</strong>：60%的盐水400克和24%的盐水500克混合在一起，则盐水共重400+500=900克，含盐400×60%+500×24%=360克，倒掉其中的100克后，即倒掉了全部盐水的 100 900 ，则此时含盐360×(1- 100 900 )克，再加入200克水，盐水总量变为900-100+200=1000克，再用盐的总量除以盐水总量即可．</p></div>
+<hr>
+<div class="pitfall callout" id="pitfall-1"><p class="callout-title">易错提醒</p><ol><li><strong>分母是溶液不是溶剂</strong>：浓度 = 溶质 ÷（溶质 + 溶剂），只除以水是这一考点最典型的错。</li><li><strong>先抓不变量</strong>：加水稀释、蒸发水时溶质不变，加盐时水不变 —— 先确定哪个量不变再列式。</li><li><strong>十字交叉比的是质量比</strong>：得到的 (z − y) : (x − z) 对应两种溶液的质量比，不是浓度比或体积比。</li></ol></div>
+</div>
+</article>
+
+</body>
+</html>

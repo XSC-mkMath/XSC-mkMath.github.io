@@ -1,0 +1,1003 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>小升初数学考点合集 · 数与代数 · 数的认识</title>
+<style>
+/* ===========================================================================
+   _core.css —— 领域组件的共享结构样式（被 build.py 在每套主题之前加载）
+   ---------------------------------------------------------------------------
+   契约：本文件是「新增领域块」的唯一结构样式来源。所有规则只用 CSS 变量表达，
+   因此换主题时只需在主题文件的 :root 里改变量、或补领域组件选择器覆盖，无需重写
+   整块。经典排版（正文/标题/表格/图/公式/callout/定理族）仍由各主题自带；本文件
+   只补 multi-style 时代没有的调研组件：图表、KPI 卡、风险条款卡、内容盒、方案对比
+   卡、技术流程节点。
+
+   变量分层：
+   - 主题应定义的基础变量（--color-text / --color-muted / --color-accent /
+     --color-rule / --color-bg 等）本文件只「使用」，不定义。
+   - 领域组件专属变量（--chart-1..8 图表色板、--sem-pos/warn/neg 语义色、
+     --chart-height 画布高度）在此给出无障碍默认值；主题可在自己的 :root 覆盖。
+     因为主题在 core 之后加载，同为 :root 的覆盖会生效。
+   =========================================================================== */
+
+:root {
+  /* 分类图表色板：默认 Okabe-Ito 无障碍 8 色（色盲友好、灰度可分辨）。 */
+  --chart-1: #0072B2;
+  --chart-2: #E69F00;
+  --chart-3: #009E73;
+  --chart-4: #CC79A7;
+  --chart-5: #56B4E9;
+  --chart-6: #D55E00;
+  --chart-7: #F0E442;
+  --chart-8: #999999;
+  /* 语义色：正面/中性提示/负面（风险分级、KPI 涨跌都复用，去 emoji 靠颜色）。 */
+  --sem-pos:  #1f8a5b;
+  --sem-warn: #c98a1a;
+  --sem-neg:  #c0392b;
+  /* 图表画布默认高度（可被 --extra-css 或主题覆盖）。 */
+  --chart-height: 400px;
+  /* 外链色：[ID](url) 渲染为 <a class="ref">[ID]</a> 的统一配色，
+     主题可在自己的 :root 覆盖以贴合主题色。 */
+  --ref-color: #1a73e8;
+}
+
+/* 页眉日期是页眉署名行的子元素；多数主题只样式化 .doc-byline，这里给 .doc-date
+   一个跨主题的默认颜色（主题若自定义会覆盖它），使 class 契约完整。 */
+.doc-byline .doc-date { color: var(--color-muted); }
+
+/* --- 外链：[ID](url) → <a class="ref" href="url" rel="noopener" target="_blank">[ID]</a) -
+   build.py 给所有外链 markdown 链接打 .ref 并把显示文本包成 [ID]；这里只给结构样式：
+   用 --ref-color 上色、缩小字号、去下划线/底边（与各主题 a { border-bottom } 区分开）。
+   类选择器优先级高于元素选择器 a，故主题里的 a 规则不会盖掉它；主题可在 :root 覆盖
+   --ref-color 以贴合自身配色。 */
+.ref {
+  color: var(--ref-color);
+  text-decoration: none;
+  border-bottom: none;
+  font-size: .85em;
+  white-space: nowrap;
+}
+
+/* --- 表格自适应：宽表横向滚动，不撑破正文宽度（PC 与移动端一致） ---------- */
+/* build.py 把每张 <table> 包进 <div class="table-scroll">。窄表正常铺满 100%；
+   列多 / 长 token 使表格 min-content 超过正文宽度时，在此处横向滚动，正文整体
+   宽度与边距不被撑破。不强制 white-space:nowrap，让单元格文字优先换行自适应，
+   只在确有不可断内容时才滚动。 */
+.table-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  width: 100%;
+}
+.table-scroll > table { margin-top: 0; }
+.table-scroll > table > caption { caption-side: top; }
+
+/* --- 图表（ECharts 画布 + 标题；配色由 build.py 的 init 脚本注入） --------- */
+.chart-figure { margin: 1.8em 0; }
+.chart-title {
+  font-weight: 700; color: var(--color-text); font-size: .96rem;
+  margin: 0 0 .5em; text-align: center;
+}
+.chart-title .fignum { color: var(--color-accent); }
+.chart {
+  width: 100%; height: var(--chart-height); min-height: 240px;
+}
+
+/* --- KPI 卡片 / 网格 ------------------------------------------------------ */
+.kpi-grid {
+  display: grid; gap: .9rem; margin: 1.4em 0;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+}
+.kpi-card {
+  padding: 1rem 1.1rem; border-radius: 10px;
+  background: color-mix(in srgb, var(--color-accent) 5%, var(--color-bg));
+  border: 1px solid var(--color-rule);
+  border-top: 3px solid var(--color-accent);
+}
+.kpi-trend-up   { border-top-color: var(--sem-pos); }
+.kpi-trend-down { border-top-color: var(--sem-neg); }
+.kpi-value {
+  font-size: 1.7rem; font-weight: 700; line-height: 1.15;
+  color: var(--color-text); letter-spacing: -.01em;
+}
+.kpi-label { font-size: .82rem; color: var(--color-muted); margin-top: .25rem; }
+.kpi-delta {
+  display: inline-block; margin-top: .5rem; font-size: .8rem; font-weight: 600;
+  padding: .08em .5em; border-radius: 999px;
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+.kpi-delta.kpi-up   { color: var(--sem-pos); }
+.kpi-delta.kpi-down { color: var(--sem-neg); }
+.kpi-delta.kpi-flat { color: var(--color-muted); }
+.kpi-note { font-size: .85rem; color: var(--color-muted); margin-top: .5rem; }
+.kpi-note p { margin: .2em 0; }
+
+/* --- 风险条款卡（彩色左边框替代 emoji；等级 risk-high/medium/low） -------------------------------------- */
+.clause-card {
+  margin: 1.2em 0; padding: .9em 1.1em; border-radius: 0 8px 8px 0;
+  background: color-mix(in srgb, var(--color-rule) 22%, var(--color-bg));
+  border-left: 4px solid var(--color-muted);
+}
+.clause-card.risk-high   { border-left-color: var(--sem-neg); }
+.clause-card.risk-medium { border-left-color: var(--sem-warn); }
+.clause-card.risk-low    { border-left-color: var(--sem-pos); }
+.clause-head { margin: 0 0 .4em; font-weight: 700; }
+
+/* --- 内容盒：核心发现 / 研究方法 / 行动建议 / 局限 ------------------------ */
+.content-box {
+  margin: 1.4em 0; padding: 1em 1.2em; border-radius: 8px;
+  background: color-mix(in srgb, var(--color-accent) 4%, var(--color-bg));
+  border: 1px solid var(--color-rule); border-left: 4px solid var(--color-accent);
+}
+.content-box .box-title {
+  margin: 0 0 .5em; font-weight: 700; color: var(--color-accent);
+  font-size: .95rem; letter-spacing: .01em;
+}
+.content-box p:last-child, .content-box ul:last-child, .content-box ol:last-child { margin-bottom: 0; }
+.box-keyfindings { border-left-color: var(--color-accent); }
+.box-keyfindings .box-title { color: var(--color-accent); }
+.box-methodology { border-left-color: var(--color-muted); }
+.box-methodology .box-title { color: var(--color-muted); }
+.box-recommendations { border-left-color: var(--sem-pos); }
+.box-recommendations .box-title { color: var(--sem-pos); }
+.box-limitations { border-left-color: var(--sem-warn); }
+.box-limitations .box-title { color: var(--sem-warn); }
+
+/* --- 方案对比卡 ---------------------------------------------------------- */
+.method-grid {
+  display: grid; gap: 1rem; margin: 1.4em 0;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+}
+.method-card {
+  padding: 1rem 1.1rem; border: 1px solid var(--color-rule); border-radius: 10px;
+  background: var(--color-bg);
+}
+.method-title {
+  margin: 0 0 .6em; font-weight: 700; color: var(--color-accent);
+  padding-bottom: .35em; border-bottom: 1px solid var(--color-rule);
+}
+.method-pros, .method-cons { margin: .6em 0; }
+.proscons-title { margin: 0 0 .2em; font-weight: 700; font-size: .85rem; }
+.method-pros .proscons-title { color: var(--sem-pos); }
+.method-cons .proscons-title { color: var(--sem-neg); }
+.method-pros ul, .method-cons ul { margin: .2em 0 .2em 1.2em; }
+
+/* --- 技术流程（横向节点 + CSS 箭头，去 emoji） --------------------------- */
+.tech-flow {
+  display: flex; flex-wrap: wrap; align-items: stretch; gap: .4rem;
+  margin: 1.4em 0;
+}
+.tech-node {
+  flex: 1 1 150px; min-width: 130px; padding: .8em 1em;
+  border: 1px solid var(--color-rule); border-radius: 8px;
+  background: color-mix(in srgb, var(--color-accent) 5%, var(--color-bg));
+}
+.tech-node-title { margin: 0 0 .3em; font-weight: 700; color: var(--color-accent); }
+.tech-node p { margin: .2em 0; font-size: .9rem; }
+.tech-arrow {
+  align-self: center; flex: 0 0 auto; width: 0; height: 0;
+  border-top: 7px solid transparent; border-bottom: 7px solid transparent;
+  border-left: 11px solid var(--color-muted);
+}
+
+@media (max-width: 640px) {
+  .tech-flow { flex-direction: column; }
+  .tech-arrow {
+    align-self: center; border-left: 7px solid transparent;
+    border-right: 7px solid transparent; border-top: 11px solid var(--color-muted);
+    border-bottom: 0;
+  }
+}
+
+@media print {
+  .chart { break-inside: avoid; }
+  .kpi-card, .clause-card, .method-card, .content-box, .tech-node { break-inside: avoid; }
+  .table-scroll { overflow: visible; }   /* PDF 不滚动：表格原样排出，由分页处理 */
+}
+
+
+/* ===========================================================================
+   quanta.css —— 科学主题 · 现代科普杂志（Quanta / Nautilus 气质）
+   ---------------------------------------------------------------------------
+   设计语言：纯白版面上「几何无衬线标题 + 衬线正文」的经典科学杂志混排；
+   鸢尾紫主色，紫→青短渐变作为全篇唯一装饰母题（标题区顶带、章节下划线、
+   摘要左缘）；圆角软卡片、明快而不闹的八色图表板。理性、好奇、有生气——
+   科技趋势、前沿研究、科普长文的首选。
+
+   自包含主题：在 _core.css 之后加载，完整覆盖全部领域组件，
+   与 build.py 的 class 契约（reference/render/markup.md）完全一致。
+   =========================================================================== */
+
+:root {
+  --font-body: "Charter", "Iowan Old Style", Georgia, "Noto Serif CJK SC", "Source Han Serif SC", "Songti SC", serif;
+  --font-head: "Avenir Next", "Avenir", Futura, "Trebuchet MS", -apple-system, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  --font-mono: "SFMono-Regular", Menlo, Consolas, "Noto Sans Mono CJK SC", monospace;
+
+  --color-text: #1b1e27;
+  --color-muted: #676e80;
+  --color-accent: #4b3fd6;            /* 鸢尾紫 */
+  --color-accent-soft: #f1f0fd;
+  --color-spark: #0aa4b4;             /* 渐变终点：数据青 */
+  --color-rule: #e5e7ef;
+  --color-bg: #ffffff;
+
+  --measure: 55rem;
+  --base-size: 17px;
+  --leading: 1.72;
+
+  /* 图表色板：鸢尾紫锚定的明快科学色，灰度可分辨 */
+  --chart-1: #4b3fd6;
+  --chart-2: #0aa4b4;
+  --chart-3: #f5a524;
+  --chart-4: #ee5b6a;
+  --chart-5: #2fa34f;
+  --chart-6: #9755c9;
+  --chart-7: #5e6b85;
+  --chart-8: #b3b8c6;
+
+  --sem-pos: #1d8a48;
+  --sem-warn: #cf8409;
+  --sem-neg: #d63d54;
+  --ref-color: #4b3fd6;
+  --chart-height: 390px;
+
+  --grad: linear-gradient(90deg, var(--color-accent) 0%, var(--color-spark) 100%);
+}
+
+html { background: #f2f3f7; }
+body {
+  margin: 0;
+  color: var(--color-text);
+  background: var(--color-bg);
+  font: var(--base-size)/var(--leading) var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+.report {
+  max-width: var(--measure);
+  margin: 0 auto;
+  padding: 4rem 3rem 6rem;
+  background: var(--color-bg);
+  box-shadow: 0 2px 30px rgba(30, 30, 60, 0.07);
+}
+
+/* --- 标题区：渐变顶带 + 几何大题 + 衬线斜体副题 ----------------------------- */
+.doc-header {
+  margin-bottom: 2.8rem;
+  padding-bottom: 1.8rem;
+  border-bottom: 1px solid var(--color-rule);
+}
+.doc-header::before {
+  content: "";
+  display: block;
+  width: 76px;
+  height: 7px;
+  border-radius: 4px;
+  background: var(--grad);
+  margin-bottom: 1.7rem;
+}
+.doc-title {
+  font-family: var(--font-head);
+  font-size: clamp(2.2rem, 5.2vw, 3.1rem);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.022em;
+  margin: 0 0 0.7rem;
+  color: var(--color-text);
+}
+.doc-subtitle {
+  font-size: 1.28rem;
+  font-style: italic;
+  color: var(--color-muted);
+  line-height: 1.45;
+  margin: 0 0 1.2rem;
+  max-width: 42rem;
+}
+.doc-byline {
+  font-family: var(--font-head);
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.13em;
+  color: var(--color-muted);
+  margin: 1.2rem 0 0;
+}
+.doc-author { color: var(--color-accent); }
+.doc-byline .doc-date { color: var(--color-muted); }
+
+/* --- 摘要：导语——大号衬线 + 渐变左缘 ---------------------------------------- */
+.abstract {
+  margin: 0 0 3rem;
+  padding: 0.4rem 0 0.4rem 1.6rem;
+  border-left: 4px solid transparent;
+  border-image: linear-gradient(180deg, var(--color-accent), var(--color-spark)) 1;
+}
+.abstract-title {
+  font-family: var(--font-head);
+  font-size: 0.74rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  color: var(--color-accent);
+  margin: 0 0 0.7rem;
+}
+.abstract p {
+  font-size: 1.12rem;
+  line-height: 1.62;
+  color: #3c4152;
+  margin: 0 0 0.7rem;
+}
+.abstract p:last-child { margin-bottom: 0; }
+
+/* --- 章节标题：几何无衬线 + 渐变短下划线 --------------------------------------- */
+.doc-body h1, .doc-body h2, .doc-body h3, .doc-body h4 {
+  font-family: var(--font-head);
+  font-weight: 800;
+  line-height: 1.22;
+  letter-spacing: -0.012em;
+  color: var(--color-text);
+  margin: 2.5em 0 0.7em;
+}
+.doc-body h1 { font-size: 1.65rem; }
+.doc-body h1::after {
+  content: "";
+  display: block;
+  width: 42px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--grad);
+  margin-top: 0.4em;
+}
+.doc-body h2 { font-size: 1.3rem; }
+.doc-body h3 { font-size: 1.1rem; }
+.doc-body h4 {
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--color-muted);
+}
+.secnum { color: var(--color-accent); margin-right: 0.5em; font-variant-numeric: tabular-nums; }
+
+/* --- 正文 ------------------------------------------------------------------------ */
+.doc-body p { margin: 0 0 1.1rem; }
+ul, ol { margin: 0.65em 0 1.2em 1.45em; padding: 0; }
+li { margin: 0.4em 0; }
+li::marker { color: var(--color-accent); }
+
+a {
+  color: var(--color-accent);
+  text-decoration: none;
+  border-bottom: 1px solid rgba(75, 63, 214, 0.3);
+}
+a:hover { border-bottom-color: var(--color-accent); }
+a.xref { font-family: var(--font-head); font-size: 0.94em; font-weight: 700; border-bottom: none; }
+a.ref { border-bottom: none; }
+.xref-broken { color: var(--sem-neg); font-weight: 700; background: #fdedee; padding: 0 0.25em; }
+
+/* --- callout：软圆角雾面卡 ---------------------------------------------------------- */
+.callout {
+  margin: 1.7em 0;
+  padding: 1.15em 1.4em;
+  background: #f6f7fa;
+  border-radius: 12px;
+  border: 1px solid var(--color-rule);
+}
+.callout-title {
+  font-family: var(--font-head);
+  font-weight: 800;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  margin: 0 0 0.55em;
+  color: var(--color-muted);
+}
+.callout p:last-child, .callout ul:last-child, .callout ol:last-child { margin-bottom: 0; }
+.note    { background: var(--color-accent-soft); border-color: #ddd9f8; }
+.note .callout-title { color: var(--color-accent); }
+.info    { background: #ecf8fa; border-color: #cfeef2; }
+.info .callout-title { color: #0a7f8c; }
+.tip, .takeaway { background: #edf8f0; border-color: #d3ecdb; }
+.tip .callout-title, .takeaway .callout-title { color: var(--sem-pos); }
+.warning { background: #fdf1ec; border-color: #f6d9cd; }
+.warning .callout-title { color: #c4570f; }
+.summary { background: #f6f7fa; }
+.summary .callout-title { color: var(--color-accent); }
+
+/* --- 定理族：定义卡 ------------------------------------------------------------------- */
+.theorem-block {
+  margin: 1.7em 0;
+  padding: 1.1em 1.4em;
+  background: var(--color-accent-soft);
+  border: 1px solid #ddd9f8;
+  border-radius: 12px;
+}
+.thm-title { margin: 0 0 0.4em; }
+.thm-head {
+  font-family: var(--font-head);
+  font-weight: 800;
+  font-size: 0.88em;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--color-accent);
+}
+.proof { margin: 1.2em 0; color: var(--color-muted); }
+.proof-title { display: inline; font-style: italic; font-weight: 700; margin-right: 0.4em; }
+.proof-title + * { display: inline; }
+.qed { float: right; color: var(--color-muted); }
+
+/* --- 图 ----------------------------------------------------------------------------------- */
+.figure { margin: 2.2em 0; text-align: center; }
+.figure img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 12px;
+  box-shadow: 0 4px 20px rgba(30, 30, 60, 0.1);
+}
+figcaption {
+  font-family: var(--font-head);
+  font-size: 0.82rem;
+  color: var(--color-muted);
+  margin-top: 0.9em;
+}
+figcaption p { display: inline; margin: 0; }
+.fignum { font-weight: 800; color: var(--color-accent); margin-right: 0.3em; }
+
+/* --- 表格 ------------------------------------------------------------------------------------ */
+table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 1.9em 0;
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+caption {
+  caption-side: top;
+  text-align: left;
+  font-family: var(--font-head);
+  font-size: 0.82rem;
+  color: var(--color-muted);
+  margin-bottom: 0.6em;
+}
+.tabnum { font-weight: 800; color: var(--color-accent); }
+th, td { padding: 0.62em 0.95em; text-align: left; border-bottom: 1px solid var(--color-rule); }
+thead th {
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+  font-family: var(--font-head);
+  font-weight: 800;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  border-bottom: 2px solid #ddd9f8;
+}
+thead th:first-child { border-radius: 8px 0 0 0; }
+thead th:last-child { border-radius: 0 8px 0 0; }
+tbody tr:hover { background: #f8f8fd; }
+
+/* --- 公式 -------------------------------------------------------------------------------------- */
+.math-block { margin: 1.5em 0; text-align: center; position: relative; overflow-x: auto; }
+.eqnum { position: absolute; right: 0; top: 50%; transform: translateY(-50%); color: var(--color-muted); }
+
+/* --- 代码与引用 ---------------------------------------------------------------------------------- */
+pre.code {
+  font-family: var(--font-mono);
+  font-size: 0.84rem;
+  line-height: 1.55;
+  background: #1e2130;
+  color: #e5e9f4;
+  padding: 1.1em 1.3em;
+  border-radius: 12px;
+  overflow-x: auto;
+}
+code {
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+  background: #eff0f6;
+  padding: 0.12em 0.4em;
+  border-radius: 5px;
+}
+pre.code code { background: none; padding: 0; }
+blockquote {
+  margin: 2.2em 0;
+  padding: 0 1.5em;
+  border: none;
+  text-align: center;
+  font-size: 1.3rem;
+  line-height: 1.5;
+  font-style: italic;
+  color: var(--color-accent);
+}
+blockquote p { margin: 0 0 0.5em; }
+hr { border: none; margin: 3em auto; width: 76px; height: 4px; border-radius: 2px; background: var(--grad); opacity: 0.55; }
+
+/* --- 图表 ------------------------------------------------------------------------------------------ */
+.chart-figure { margin: 2.1em 0; }
+.chart-title {
+  font-family: var(--font-head);
+  font-weight: 800;
+  font-size: 0.92rem;
+  color: var(--color-text);
+  margin: 0 0 0.7em;
+  text-align: center;
+}
+.chart-title .fignum { color: var(--color-accent); margin-right: 0.3em; }
+.chart { width: 100%; height: var(--chart-height); min-height: 240px; }
+
+/* --- KPI 卡片 ---------------------------------------------------------------------------------------- */
+.kpi-grid {
+  display: grid;
+  gap: 1rem;
+  margin: 1.8em 0;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+}
+.kpi-card {
+  padding: 1.15rem 1.25rem 1.05rem;
+  background: #fbfbfe;
+  border: 1px solid var(--color-rule);
+  border-radius: 14px;
+  border-top: 4px solid var(--color-accent);
+  box-shadow: 0 2px 10px rgba(30, 30, 60, 0.05);
+}
+.kpi-trend-up   { border-top-color: var(--sem-pos); }
+.kpi-trend-down { border-top-color: var(--sem-neg); }
+.kpi-trend-flat { border-top-color: var(--color-muted); }
+.kpi-value {
+  font-family: var(--font-head);
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  color: var(--color-text);
+  font-variant-numeric: tabular-nums;
+}
+.kpi-label {
+  font-family: var(--font-head);
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.11em;
+  color: var(--color-muted);
+  margin-top: 0.4rem;
+}
+.kpi-delta {
+  display: inline-block;
+  margin-top: 0.55rem;
+  font-family: var(--font-head);
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 0.14em 0.65em;
+  border-radius: 999px;
+  font-variant-numeric: tabular-nums;
+  background: #eef0f4;
+}
+.kpi-delta.kpi-up   { color: var(--sem-pos); background: #e2f4e8; }
+.kpi-delta.kpi-down { color: var(--sem-neg); background: #fbe8ea; }
+.kpi-delta.kpi-flat { color: var(--color-muted); }
+.kpi-note { font-size: 0.84rem; color: var(--color-muted); margin-top: 0.5rem; }
+.kpi-note p { margin: 0.2em 0; }
+
+/* --- 风险条款卡 ---------------------------------------------------------------------------------------- */
+.clause-card {
+  margin: 1.5em 0;
+  padding: 1.05em 1.35em;
+  background: #f8f9fb;
+  border: 1px solid var(--color-rule);
+  border-left: 4px solid var(--color-muted);
+  border-radius: 0 12px 12px 0;
+}
+.clause-card.risk-high   { border-left-color: var(--sem-neg); background: #fdf3f4; }
+.clause-card.risk-medium { border-left-color: var(--sem-warn); background: #fdf7ea; }
+.clause-card.risk-low    { border-left-color: var(--sem-pos); background: #f0f9f3; }
+.clause-card p:last-child { margin-bottom: 0; }
+.clause-head { margin: 0 0 0.5em; font-family: var(--font-head); font-weight: 800; }
+
+/* --- 内容盒 --------------------------------------------------------------------------------------------- */
+.content-box {
+  margin: 1.8em 0;
+  padding: 1.2rem 1.45rem;
+  background: #fbfbfe;
+  border: 1px solid var(--color-rule);
+  border-radius: 14px;
+  position: relative;
+  overflow: hidden;
+}
+.content-box::before {                /* 左缘渐变细带 */
+  content: "";
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 5px;
+  background: linear-gradient(180deg, var(--color-accent), var(--color-spark));
+}
+.content-box .box-title {
+  margin: 0 0 0.6em;
+  font-family: var(--font-head);
+  font-weight: 800;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  color: var(--color-accent);
+}
+.content-box p:last-child, .content-box ul:last-child, .content-box ol:last-child { margin-bottom: 0; }
+.box-keyfindings::before     { background: linear-gradient(180deg, var(--color-accent), var(--color-spark)); }
+.box-methodology::before     { background: var(--color-muted); }
+.box-methodology .box-title  { color: var(--color-muted); }
+.box-recommendations::before { background: var(--sem-pos); }
+.box-recommendations .box-title { color: var(--sem-pos); }
+.box-limitations::before     { background: var(--sem-warn); }
+.box-limitations .box-title  { color: var(--sem-warn); }
+
+/* --- 方案对比卡 -------------------------------------------------------------------------------------------- */
+.method-grid {
+  display: grid;
+  gap: 1.1rem;
+  margin: 1.8em 0;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+}
+.method-card {
+  padding: 1.2rem 1.35rem;
+  background: #fff;
+  border: 1px solid var(--color-rule);
+  border-radius: 14px;
+  box-shadow: 0 2px 10px rgba(30, 30, 60, 0.05);
+}
+.method-title {
+  margin: 0 0 0.7em;
+  font-family: var(--font-head);
+  font-weight: 800;
+  font-size: 1.02rem;
+  color: var(--color-text);
+  padding-bottom: 0.5em;
+  border-bottom: 2px solid transparent;
+  border-image: var(--grad) 1;
+  border-image-slice: 0 0 1 0;
+}
+.method-pros, .method-cons { margin: 0.7em 0; }
+.proscons-title {
+  margin: 0 0 0.3em;
+  font-family: var(--font-head);
+  font-weight: 800;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.13em;
+}
+.method-pros .proscons-title { color: var(--sem-pos); }
+.method-cons .proscons-title { color: var(--sem-neg); }
+.method-pros ul, .method-cons ul { margin: 0.2em 0 0.2em 1.25em; }
+
+/* --- 技术流程 ------------------------------------------------------------------------------------------------ */
+.tech-flow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 0.6rem;
+  margin: 1.8em 0;
+}
+.tech-node {
+  flex: 1 1 150px;
+  min-width: 130px;
+  padding: 0.9em 1.1em;
+  background: linear-gradient(160deg, #fff 0%, var(--color-accent-soft) 100%);
+  border: 1px solid #ddd9f8;
+  border-radius: 12px;
+}
+.tech-node-title {
+  margin: 0 0 0.35em;
+  font-family: var(--font-head);
+  font-weight: 800;
+  font-size: 0.88rem;
+  color: var(--color-accent);
+}
+.tech-node p { margin: 0.2em 0; font-size: 0.86rem; color: var(--color-muted); }
+.tech-arrow {
+  align-self: center;
+  flex: 0 0 auto;
+  width: 0; height: 0;
+  border-top: 7px solid transparent;
+  border-bottom: 7px solid transparent;
+  border-left: 11px solid var(--color-accent);
+}
+
+/* --- 响应式 ----------------------------------------------------------------------------------------------------- */
+@media (max-width: 640px) {
+  .report { padding: 2.4rem 1.2rem 3.5rem; }
+  .doc-title { font-size: 2rem; }
+  .abstract p { font-size: 1.04rem; }
+  .kpi-grid { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
+  .method-grid { grid-template-columns: 1fr; }
+  .tech-flow { flex-direction: column; }
+  .tech-arrow {
+    align-self: center;
+    border-left: 7px solid transparent;
+    border-right: 7px solid transparent;
+    border-top: 11px solid var(--color-accent);
+    border-bottom: 0;
+  }
+}
+
+/* --- 打印 --------------------------------------------------------------------------------------------------------- */
+@media print {
+  html, body { background: #fff; }
+  .report { padding: 0; max-width: none; box-shadow: none; }
+  .doc-body h1, .doc-body h2, .doc-body h3 { break-after: avoid; }
+  .kpi-card, .clause-card, .method-card, .content-box, .tech-node, .figure img { break-inside: avoid; }
+  .chart { break-inside: avoid; }
+  .figure img, .kpi-card, .method-card { box-shadow: none; }
+  pre.code { background: #f4f4f4; color: #222; border: 1px solid var(--color-rule); }
+  a { color: var(--color-text); border-bottom: none; }
+}
+
+
+/* ===========================================================================
+   _polish.css —— 通用打磨层（非主题；下划线开头，不进入 --list-styles）
+   ---------------------------------------------------------------------------
+   由 build.py 在每次渲染时自动加载，级联固定为：
+       _core.css → 主题 → 本文件 → 可选 --extra-css
+   职责：跨主题一致的细节修正，不改变任何主题的气质。只做五类事：
+   数字排版（等宽对齐）、外链观感、嵌套列表间距、宽表滚动与图片兜底、
+   打印分页与可达性。全部规则变量驱动 / 低特异性，任何主题都可安全叠加；
+   主题如需不同行为，用更高特异性选择器或 --extra-css 覆盖即可。
+   =========================================================================== */
+
+/* --- 1. 数字排版：表格与 KPI 的数字一律等宽对齐 --------------------------- */
+td, th { font-variant-numeric: tabular-nums lining-nums; }
+.kpi-value, .kpi-delta, .eqnum, .secnum { font-variant-numeric: tabular-nums lining-nums; }
+
+/* --- 2. 外链：上标化处理，弱化对行文的打断 ----------------------------- */
+.ref {
+  /* font-size: 0.78em;
+  vertical-align: 0.28em;
+  line-height: 0; */
+  padding: 0 0.08em;
+}
+
+/* --- 3. 嵌套列表：子列表收紧上下间距（引擎支持嵌套后各主题的统一默认） ------ */
+li > ul, li > ol { margin: 0.25em 0 0.35em 1.25em; }
+
+/* --- 4. 图片与画布的兜底约束、宽表滚动条观感 -------------------------------- */
+img { max-width: 100%; height: auto; }
+.chart > canvas, .chart > div { max-width: 100%; }
+.table-scroll { scrollbar-width: thin; }
+.table-scroll::-webkit-scrollbar { height: 8px; }
+.table-scroll::-webkit-scrollbar-thumb {
+  background: var(--color-rule, #ccc);
+  border-radius: 4px;
+}
+
+/* --- 5. 可达性：键盘焦点可见 -------------------------------------------------- */
+a:focus-visible {
+  outline: 2px solid var(--color-accent, #06c);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+/* --- 6. 打印与 PDF：孤行/寡行、标题吸附、页边距、跨页表头 ---------------------- */
+@media print {
+  @page { margin: 18mm 16mm; }
+  p, li { orphans: 3; widows: 3; }
+  .doc-body h1, .doc-body h2, .doc-body h3, .doc-body h4 { break-after: avoid; }
+  .chart-figure, .figure, .math-block, .theorem-block,
+  .kpi-grid, .method-grid, .tech-flow { break-inside: avoid; }
+  .doc-header { break-after: avoid; }
+  thead { display: table-header-group; }   /* 跨页表格重复表头 */
+  .ref { color: inherit; }                 /* 打印时外链不抢焦点 */
+}
+
+
+/** 柔和字体 + 三色语义块 + 配图紧凑（叠加层，不改主题底色） **/
+@import url('https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.7.0/style.css');
+
+:root {
+  --font-body: "LXGW WenKai", "LXGW WenKai GB", "霞鹜文楷", "Kaiti SC", "KaiTi",
+               "Source Han Serif SC", "Noto Serif CJK SC", "Songti SC", "SimSun", serif;
+  --font-head: "LXGW WenKai", "LXGW WenKai GB", "霞鹜文楷", "Kaiti SC", "KaiTi",
+               "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+body { letter-spacing: 0.01em; }
+h1, h2, h3, h4 { letter-spacing: 0.02em; }
+
+/* 琥珀：解题关键与口诀 */
+.keypoint.callout { background:#fff6e2; border:1px solid #f0d9a6; border-left:7px solid #f5a524;
+                    border-radius:10px; padding:1.05em 1.3em; }
+.keypoint .callout-title { color:#9a5c00; text-transform:none; letter-spacing:.06em; font-size:.92rem; }
+.keypoint strong { color:#8a5200; }
+
+/* 青绿：经典例题 */
+.example-box.callout { background:#e9f6f8; border:1px solid #bfe0e6; border-left:7px solid #0aa4b4;
+                       border-radius:14px; padding:1.3em 1.5em; }
+.example-box .callout-title { color:#08646f; text-transform:none; letter-spacing:.06em; font-size:.98rem; }
+.example-box h3, .example-box h4 { display:none; }
+.callout table { background:#ffffff; }
+
+/* 红：易错提醒 */
+.pitfall.callout { background:#fdeef0; border:1px solid #f4c9cf; border-left:7px solid #ee5b6a;
+                   border-radius:10px; padding:1.05em 1.3em; }
+.pitfall .callout-title { color:#a3242f; text-transform:none; letter-spacing:.06em; font-size:.92rem; }
+.pitfall strong { color:#8f1f29; }
+
+/* 配图：按原始尺寸显示，同组并排 */
+.example-box img, .callout img, p img {
+  width: auto !important; height: auto !important;
+  max-width: 170px; max-height: 110px;
+  display: inline-block; vertical-align: middle;
+  margin: 2px 4px; padding: 2px 3px;
+  background:#fff; border:1px solid #dfe3ee; border-radius:6px;
+}
+p:has(> img) { display:flex; flex-wrap:wrap; align-items:center; gap:4px 12px; margin:.55em 0; }
+p:has(> img) > span, p:has(> img) > strong { flex:0 0 auto; }
+p:has(> img:only-child) img { max-width:300px; max-height:170px; }
+
+
+/* ===== 数学公式排版：与正文同号，仅保证分式为上下结构 ===== */
+.math-inline,
+.math-inline mjx-container,
+mjx-container { font-size: 1em !important; }
+.math-inline mjx-mfrac { font-size: 1em !important; }
+.math-inline mjx-msup, .math-inline mjx-msub { font-size: 0.75em !important; }
+.math-block mjx-container { font-size: 1.08em !important; }
+.math-inline { line-height: 1.75; }
+
+</style>
+<script>window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]]},svg:{fontCache:"global"}};</script><script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js" async></script>
+</head>
+<body>
+<article class="report">
+<header class="doc-header">
+<h1 class="doc-title">MK数学考点合集 · 数与代数 · 数的认识</h1>
+</header>
+
+<div class="doc-body">
+<blockquote><p>大纲：数与代数·数的认识 ①—⑤</p></blockquote>
+<h1 id="sec-1">数与运算 1　整数、小数、分数、百分数的概念和运算</h1>
+<h2 id="sec-2">概念体系</h2>
+<div class="table-scroll"><table><thead><tr><th>概念</th><th>要点</th><th>举例</th></tr></thead><tbody><tr><td>自然数</td><td>0, 1, 2, 3, 4…，最小的自然数是 0，没有最大的自然数</td><td>0 是自然数</td></tr><tr><td>整数</td><td>包括负整数、0、正整数；数位顺序表从右往左每 4 位一级</td><td>-7, 0, 25</td></tr><tr><td>小数</td><td>有限小数、无限循环小数、无限不循环小数</td><td><span class="math-inline">\(0.25；0.3333\ldots ；\pi = 3.14159265\ldots\)</span></td></tr><tr><td>小数的性质</td><td>小数末尾添 0 或去 0，小数大小不变</td><td><span class="math-inline">\(0.5 = 0.50 = 0.500\)</span></td></tr><tr><td>分数单位</td><td>把单位"1"平均分成若干份，表示其中一份的数</td><td><span class="math-inline">\(\displaystyle \frac{3}{4}\)</span> 的分数单位是 <span class="math-inline">\(\displaystyle \frac{1}{4}\)</span></td></tr><tr><td>百分数</td><td>表示一个数是另一个数的百分之几，又叫百分率、百分比</td><td>45%</td></tr></tbody></table></div>
+<div class="keypoint callout" id="keypoint-1"><p class="callout-title">关键区别</p><p>分数既可以表示两个数的关系（不带单位），也可以表示具体数量（带单位）；<strong>百分数只表示关系，不带单位</strong>。</p>
+<p>可以说"一根绳子长 <span class="math-inline">\(\displaystyle \frac{1}{2}\)</span> 米"，但不能说"一根绳子长 50% 米"。</p></div>
+<h2 id="sec-3">核心规律与公式</h2>
+<p><strong>运算定律与性质</strong></p>
+<div class="table-scroll"><table><thead><tr><th>定律</th><th>字母表示</th><th>算式示例</th></tr></thead><tbody><tr><td>加法交换律</td><td><span class="math-inline">\(a + b = b + a\)</span></td><td><span class="math-inline">\(37 + 56 + 63 = 37 + 63 + 56 = 156\)</span></td></tr><tr><td>加法结合律</td><td><span class="math-inline">\((a + b) + c = a + (b + c)\)</span></td><td><span class="math-inline">\(25 + 38 + 62 = 25 + (38 + 62) = 125\)</span></td></tr><tr><td>乘法交换律</td><td><span class="math-inline">\(a \times b = b \times a\)</span></td><td><span class="math-inline">\(25 \times 2 = 2 \times 25 = 50\)</span></td></tr><tr><td>乘法结合律</td><td><span class="math-inline">\((a \times b) \times c = a \times (b \times c)\)</span></td><td><span class="math-inline">\(25 \times 17 \times 4 = 1700\)</span></td></tr><tr><td>乘法分配律</td><td><span class="math-inline">\((a + b) \times c = a \times c + b \times c\)</span></td><td><span class="math-inline">\((100 + 2) \times 35 = 3570\)</span></td></tr><tr><td>减法性质</td><td><span class="math-inline">\(a - b - c = a - (b + c)\)</span></td><td><span class="math-inline">\(356 - 78 - 22 = 256\)</span></td></tr><tr><td>除法性质</td><td><span class="math-inline">\(a \div b \div c = a \div (b \times c)\)</span></td><td><span class="math-inline">\(800 \div 25 \div 4 = 8\)</span></td></tr></tbody></table></div>
+<p><strong>四则运算顺序</strong>：先乘除后加减，有括号先算括号内（小括号→中括号）。 例：[240 - (15 + 5) × 6] ÷ 12 = [240 - 120] ÷ 12 = 10</p>
+<p><strong>小数点移动规律</strong></p>
+<div class="table-scroll"><table><thead><tr><th>移动方向</th><th>变化</th><th>示例</th></tr></thead><tbody><tr><td>右移 1 位</td><td>扩大到原来的 10 倍</td><td>3.14 → 31.4</td></tr><tr><td>右移 2 位</td><td>扩大到原来的 100 倍</td><td>3.14 → 314</td></tr><tr><td>左移 1 位</td><td>缩小到原来的 <span class="math-inline">\(\displaystyle \frac{1}{10}\)</span></td><td>3.14 → 0.314</td></tr><tr><td>左移 2 位</td><td>缩小到原来的 <span class="math-inline">\(\displaystyle \frac{1}{100}\)</span></td><td>3.14 → 0.0314</td></tr></tbody></table></div>
+<p><strong>分数、小数、百分数互化</strong></p>
+<div class="table-scroll"><table><thead><tr><th>方向</th><th>方法</th><th>示例</th></tr></thead><tbody><tr><td>小数 → 百分数</td><td>小数点右移两位，添"%"</td><td><span class="math-inline">\(0.35 = 35%，1.2 = 120%，0.008 = 0.8%\)</span></td></tr><tr><td>百分数 → 小数</td><td>去掉"%"，小数点左移两位</td><td><span class="math-inline">\(45% = 0.45，8% = 0.08，150% = 1.5\)</span></td></tr><tr><td>分数 → 百分数</td><td>先化成小数，再化百分数</td><td><span class="math-inline">\(\displaystyle \frac{3}{8} = 0.375 = 37.5%，\frac{1}{3} \approx 33.3%\)</span></td></tr><tr><td>百分数 → 分数</td><td>写成百分之一，再约分</td><td><span class="math-inline">\(\displaystyle 75% = \frac{75}{100} = \frac{3}{4}，4% = \frac{4}{100} = \frac{1}{25}\)</span></td></tr></tbody></table></div>
+<p><strong>常用百分率公式</strong></p>
+<div class="table-scroll"><table><thead><tr><th>百分率</th><th>公式</th></tr></thead><tbody><tr><td>合格率</td><td>合格数 ÷ 总数 × 100%</td></tr><tr><td>出勤率</td><td>实际出勤人数 ÷ 应出勤人数 × 100%</td></tr><tr><td>发芽率</td><td>发芽种子数 ÷ 试验种子总数 × 100%</td></tr><tr><td>命中率</td><td>命中次数 ÷ 射击总次数 × 100%</td></tr><tr><td>成活率</td><td>成活数量 ÷ 种植总数 × 100%</td></tr><tr><td>利息</td><td>本金 × 利率 × 时间</td></tr></tbody></table></div>
+<div class="example-box callout" id="example-box-1"><p class="callout-title">计算题·基础｜小数简便计算</p><p><strong>题目</strong>：3.75 × 4.8 + 3.75 × 5.2</p>
+<p><strong>解题过程</strong></p>
+<p><span class="math-inline">\(= 3.75 \times (4.8 + 5.2)\)</span></p>
+<p>= 3.75 × 10 =<strong>37.5</strong></p>
+<p><strong>方法点拨</strong>：提取公因数 3.75，利用乘法分配律的逆运算。</p></div>
+<div class="example-box callout" id="example-box-2"><p class="callout-title">解答题·基础｜求一个数是另一个数的百分之几</p><p><strong>题目</strong>：甲班 45 人，乙班 50 人，甲班是乙班的百分之几？</p>
+<p><strong>解题过程</strong></p>
+<p>百分率 = 对应量 ÷ 单位"1" × 100% = 45 ÷ 50 × 100% =<strong>90%</strong></p>
+<p><strong>方法点拨</strong>：分清"谁是谁的百分之几"，除数是单位"1"（即"的"字后面的量）。</p></div>
+<div class="example-box callout" id="example-box-3"><p class="callout-title">解答题·基础｜求一个数的百分之几是多少</p><p><strong>题目</strong>：一件衣服 200 元，打八折（80%），现价多少元？</p>
+<p><strong>解题过程</strong></p>
+<p>200 × 80% = 200 × 0.8 =<strong>160（元）</strong></p>
+<p><strong>方法点拨</strong>：单位"1" × 百分率 = 对应量；"打八折"即按原价的 80% 出售。</p></div>
+<h2 id="sec-4">方法总结</h2>
+<p>-<strong>四则运算</strong>：按"先乘除后加减、括号优先"的顺序逐步脱式计算。 -<strong>简便计算</strong>：凑整、提取公因数、拆分组合，优先观察数据特征选择定律。 -<strong>互化方法</strong>：小数点右移两位添 %，或分数先除后转百分数；百分数化小数则去掉 % 左移两位。 -<strong>百分数应用题</strong>：找准单位"1"，确定用乘法还是除法。</p>
+<div class="pitfall callout" id="pitfall-1"><p class="callout-title">易错提醒</p><p>1.<strong>百分数不带单位</strong>：百分数只表示关系，"50% 米"是错误表述。 2.<strong>近似值问题</strong>：<span class="math-inline">\(\displaystyle \frac{1}{3}\)</span> 化成百分数只能写"约等于 33.3%"，不能写"等于"。 3.<strong>去括号变号</strong>：括号前是减号，去掉括号后内部要变号。 4.<strong>小数点移动 ≠ 末尾添 0</strong>：移动位数 = 乘以 10 的个数，不要与"小数末尾添 0 大小不变"混淆。</p></div>
+<h2 id="sec-5">举一反三（附答案）</h2>
+<ol><li>用简便方法计算 (102 × 35) × 2。<strong>答</strong>：(100 + 2) × 35 × 2 = 7000 + 140 = 7140。</li><li>把 <span class="math-inline">\(\displaystyle \frac{3}{8}\)</span> 化成百分数。<strong>答</strong>：3 ÷ 8 = 0.375 = 37.5%。</li><li>商品原价 80 元，现价 60 元，现价是原价的百分之几？<strong>答</strong>：60 ÷ 80 × 100% = 75%。</li><li>计算 356 - 78 - 22。<strong>答</strong>：356 - (78 + 22) = 356 - 100 = 256。</li></ol>
+<hr>
+<h1 id="sec-6">数与运算 2　数的整除（因数、倍数、质数、合数）</h1>
+<blockquote><p>与考点 60《公因数与公倍数》互补：本模块管"什么样的数是质数、能不能整除"，求最大公因数与最小公倍数的方法见考点 60。</p></blockquote>
+<h2 id="sec-7">概念体系</h2>
+<div class="table-scroll"><table><thead><tr><th>概念</th><th>定义与要点</th></tr></thead><tbody><tr><td>质数（素数）</td><td>只有 1 和它本身两个约数的数。100 以内质数：2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73, 79, 83, 89, 97</td></tr><tr><td>合数</td><td>除了 1 和它本身还有别的因数的数</td></tr><tr><td>1 的定位</td><td><strong>1 既不是质数也不是合数</strong>；非零自然数除 1 外，不是质数就是合数</td></tr><tr><td>互质</td><td>公因数只有 1 的两个数。1 与任何自然数互质；相邻两个自然数互质；两个不同质数互质</td></tr><tr><td>因数与倍数</td><td>整数 a ÷ b = c（无余数，a、b、c 均为非 0 自然数），则 b、c 是 a 的因数，a 是 b、c 的倍数；<strong>因数和倍数成对出现</strong></td></tr><tr><td>分解质因数</td><td>把合数写成质因数相乘的形式；求最大公因数取相同质因数的乘积，最小公倍数 = 相同质因数 × 不同质因数</td></tr></tbody></table></div>
+<h2 id="sec-8">核心规律：常见倍数特征</h2>
+<div class="table-scroll"><table><thead><tr><th>被整除数</th><th>倍数特征</th></tr></thead><tbody><tr><td>2</td><td>个位上是 0、2、4、6、8</td></tr><tr><td>3</td><td>各位数字之和能被 3 整除</td></tr><tr><td>5</td><td>个位上是 0 或 5</td></tr><tr><td>9</td><td>各位数字之和能被 9 整除</td></tr><tr><td>11</td><td>奇数位之和 - 偶数位之和，能被 11 整除</td></tr><tr><td>4（25）</td><td>末两位数能被 4（25）整除</td></tr><tr><td>8（125）</td><td>末三位数能被 8（125）整除</td></tr><tr><td>7（13）</td><td>末三位与末三位以前的数之差能被 7（13）整除</td></tr></tbody></table></div>
+<p><strong>因数与倍数的性质</strong>：一个数最小的因数是 1，最大的因数是它本身，因数个数有限；最小的倍数是它本身，倍数个数无限。</p>
+<div class="keypoint callout" id="keypoint-2"><p class="callout-title">找因数方法</p><p>① 成对列举法（乘法）：想哪两个数相乘等于目标数； ② 除法试除：从 1 开始依次除，能整除则除数和商都是因数，<strong>直到除数 ≥ 商就停止</strong>。</p></div>
+<div class="example-box callout" id="example-box-4"><p class="callout-title">解答题·较难｜两个合数的积</p><p><strong>题目</strong>：有两个合数，它们的和是质数，并且这个和最小。这两个合数的积是多少？</p>
+<p><strong>解题过程</strong></p>
+<p>两个合数相加和是质数。除 2 以外所有质数都是奇数；"偶 + 偶 = 偶""奇 + 奇 = 偶"，只有"偶 + 奇 = 奇"，所以两个合数必然一偶一奇。</p>
+<p>最小的偶合数是 4，最小的奇合数是 9，它们的和是 4 + 9 = 13（质数）。</p>
+<p>验证更小的组合：4 + 4 = 8、4 + 6 = 10、4 + 8 = 12，和都不是质数。</p>
+<p>积 = 4 × 9 =<strong>36</strong></p>
+<p><strong>方法点拨</strong>：和最小的质数方案 → 取最小偶合数 4 + 最小奇合数 9 = 13。</p></div>
+<div class="example-box callout" id="example-box-5"><p class="callout-title">选择题·较难｜史密斯数</p><p><strong>题目</strong>：若一个自然数的质因数各位数字之和 = 原数各位数字之和，则称"史密斯数"（如 27 = 3 × 3 × 3，3 + 3 + 3 = 6 = 2 + 7）。在 4, 32, 58, 65, 94 中，史密斯数有几个？</p>
+<p><strong>解题过程</strong></p>
+<div class="table-scroll"><table><thead><tr><th>数</th><th>分解质因数</th><th>质因数数字和</th><th>原数数字和</th><th>是否</th></tr></thead><tbody><tr><td>4</td><td><span class="math-inline">\(2 \times 2\)</span></td><td><span class="math-inline">\(2 + 2 = 4\)</span></td><td>4</td><td>是</td></tr><tr><td>32</td><td><span class="math-inline">\(2 \times 2 \times 2 \times 2 \times 2\)</span></td><td><span class="math-inline">\(2 \times 5 = 10\)</span></td><td><span class="math-inline">\(3 + 2 = 5\)</span></td><td>否</td></tr><tr><td>58</td><td><span class="math-inline">\(2 \times 29\)</span></td><td><span class="math-inline">\(2 + 2 + 9 = 13\)</span></td><td><span class="math-inline">\(5 + 8 = 13\)</span></td><td>是</td></tr><tr><td>65</td><td><span class="math-inline">\(5 \times 13\)</span></td><td><span class="math-inline">\(5 + 1 + 3 = 9\)</span></td><td><span class="math-inline">\(6 + 5 = 11\)</span></td><td>否</td></tr><tr><td>94</td><td><span class="math-inline">\(2 \times 47\)</span></td><td><span class="math-inline">\(2 + 4 + 7 = 13\)</span></td><td><span class="math-inline">\(9 + 4 = 13\)</span></td><td>是</td></tr></tbody></table></div>
+<p>答案：<strong>3 个（4、58、94）</strong></p>
+<p><strong>方法点拨</strong>：逐一分解质因数，比较数字和即可判断。</p></div>
+<div class="example-box callout" id="example-box-6"><p class="callout-title">解答题·较难｜整除应用（发票问题）</p><p><strong>题目</strong>：小马买了 27 支同样的钢笔，总价只能认出 86□ 元，求 □ 代表的数字。</p>
+<p><strong>解题过程</strong></p>
+<p>总价能被 27 整除 → 必能被 9 整除（因为 27 = 3 × 9）。</p>
+<p>9 的倍数特征：8 + 6 + □ = 14 + □ 是 9 的倍数 →<strong>□ = 4</strong>。</p>
+<p>验证：864 ÷ 27 = 32，整除成立。</p>
+<p><strong>方法点拨</strong>：先分解 27 = 3 × 9，用 9 的倍数特征缩小范围，最后代回验证。</p></div>
+<h2 id="sec-9">方法总结</h2>
+<p>-<strong>求最大公因数</strong>：列举法、分解质因数法、短除法（公有质因数连续去除直到商互质）——详见考点 60。 -<strong>求最小公倍数</strong>：分解质因数后，相同取一次、不同全取，乘积即最小公倍数。 -<strong>判断整除</strong>：牢记 2/3/5/9/11/4/8/7/13 的整除特征，优先用排除法。 -<strong>最值问题</strong>：先分析合数/质数的奇偶组合，再从小到大试最小值。</p>
+<div class="pitfall callout" id="pitfall-2"><p class="callout-title">易错提醒</p><p>1.<strong>1 的特殊性</strong>：1 既不是质数也不是合数，不要遗漏。 2.<strong>成对出现</strong>：不能说"3 是因数"，必须说"3 是 12 的因数"。 3.<strong>3 与 9</strong>：能被 3 整除不一定能被 9 整除；能被 9 整除一定能被 3 整除。 4.<strong>偶质数</strong>：2 是唯一的偶数质数，其余质数都是奇数。 5.<strong>范围限制</strong>：研究范围是非 0 自然数，一般不考虑 0。</p></div>
+<h2 id="sec-10">举一反三（附答案）</h2>
+<ol><li>用短除法求 36 和 48 的最大公因数和最小公倍数。<strong>答</strong>：最大公因数 12；最小公倍数 144。</li><li>在 24□ 中填一个数字，使这个数能被 9 整除。<strong>答</strong>：2 + 4 + □ = 6 + □ 是 9 的倍数，□ = 3。</li><li>两数的最大公因数是 6，最小公倍数是 72，其中一个数是 18，求另一个数。<strong>答</strong>：6 × 72 ÷ 18 = 24。</li><li>一个数与 12 互质且小于 20，这个数可以是哪些？<strong>答</strong>：12 = <span class="math-inline">\(2^{2}\)</span> × 3，不含 2 和 3 的有 1, 5, 7, 11, 13, 17, 19。</li></ol>
+<hr>
+<h1 id="sec-12">数与运算 3　公因数与公倍数</h1>
+<h2 id="sec-22">公因数</h2>
+<p><strong>1. 最大公因数的性质</strong></p>
+<ol><li>几个数都除以它们的最大公因数，所得的几个商是互质数。</li><li>几个数的最大公因数都是这几个数的因数。</li><li>几个数的公因数，都是这几个数的最大公因数的因数。</li><li>几个数都乘一个自然数 m，所得的积的最大公因数等于这几个数的最大公因数乘 m。</li></ol>
+<p><strong>2. 求最大公因数的基本方法</strong></p>
+<ol><li>分解质因数法：先分解质因数，然后把相同的因数连乘起来。</li><li>短除法：先找公有的因数，然后相乘。</li></ol>
+<h2 id="sec-23">公倍数</h2>
+<p><strong>1. 最小公倍数的性质</strong></p>
+<ol><li>两个数的任意公倍数都是它们最小公倍数的倍数。</li><li>两个数的最大公因数与最小公倍数的乘积等于这两个数的乘积。</li></ol>
+<p><strong>2. 求最小公倍数的基本方法</strong></p>
+<ol><li>短除法求最小公倍数</li><li>分解质因数求最小公倍数</li></ol>
+<div class="example-box callout" id="example-box-12"><p class="callout-title">经典例题｜填空题 · 易</p><p><strong>题目</strong>：直接写出下面每组数的最小公倍数． 9和3 ___. 2和4 ___. 5和10 ___. 1和5 ___. 2和7 ___ . 4和9 ___. 4和6 ___. 8和10 ___.</p>
+<p><strong>解题过程</strong></p>
+<p>解： 9和3 9 2和4 4 5和10 10 1和5 5 2和7 14 4和9 36 4和6 12 8和10 40 故答案为：9，4，10，5，14，36，12，40．</p>
+<p><strong>方法点拨</strong>：求两数的最小公倍数，要看两个数之间的关系：两个数互质，则最小公倍数是这两个数的乘积；两个数为倍数关系，则最小公倍数为较大的数；两个数有公因数的，最小公倍数是两个数公有质因数与独有质因数的连乘积；由此选择情况解决问题．</p></div>
+<div class="pitfall callout" id="pitfall-5"><p class="callout-title">易错提醒</p><ol><li><strong>乘积关系只限两数</strong>：最大公因数 × 最小公倍数 = 两数乘积，三个及以上的数不能这样用。</li><li><strong>两种取法别混</strong>：最大公因数取公有质因数相乘；最小公倍数取公有加各自独有全部相乘；短除到商互质才停。</li><li><strong>互质不等于质数</strong>：8 与 9 互质但都不是质数；判断互质只看公因数是否只有 1。</li></ol></div>
+</div>
+<hr>
+<h1 id="sec-11">数与运算 4　正负数的意义及应用</h1>
+<h2 id="sec-12">概念体系</h2>
+<p>正负数用来表示<strong>具有相反意义的量</strong>。</p>
+<div class="table-scroll"><table><thead><tr><th>概念</th><th>定义</th><th>举例</th></tr></thead><tbody><tr><td>正数</td><td>比 0 大的数，" + " 可省略</td><td>+ 5, 8, 3.6</td></tr><tr><td>负数</td><td>比 0 小的数，"-" 必须写</td><td>-3, -0.7, -<span class="math-inline">\(\displaystyle \frac{1}{2}\)</span></td></tr><tr><td>0</td><td>既不是正数也不是负数，是正负数的分界点</td><td>0℃、海平面</td></tr></tbody></table></div>
+<p>常见相反意义的量：上升↔下降、收入↔支出、盈利↔亏损、向东↔向西、高于↔低于、零上↔零下。</p>
+<p>读写： + 6 读作"正六"；-12 读作"负十二"。</p>
+<h2 id="sec-13">核心规律</h2>
+<div class="table-scroll"><table><thead><tr><th>规律</th><th>内容</th></tr></thead><tbody><tr><td>数轴规定</td><td>向右为正方向；0 右边是正数，越往右越大；0 左边是负数，越往左越小</td></tr><tr><td>大小关系</td><td>负数 &lt; 0 &lt; 正数</td></tr><tr><td>负数比大小</td><td>负号后面的数越大，这个负数反而越小。例：-5 &lt; -2</td></tr><tr><td>小学阶段计算</td><td>同号方向相同、异号方向相反，主要结合实际情景理解，不做复杂负数运算</td></tr></tbody></table></div>
+<div class="keypoint callout" id="keypoint-3"><p class="callout-title">常用解法</p><p>数轴直观法 · 相反意义对应法 ·<strong>海拔差公式</strong>（一高一低时：两地之差 = 高者数值 + 低者数值）。</p></div>
+<div class="example-box callout" id="example-box-7"><p class="callout-title">填空题·基础｜正负数记法</p><p><strong>题目</strong>：（1）零上 10℃ 记作＿＿；零下 6℃ 记作＿＿。（2）收入 200 元记作 + 200 元，支出 80 元记作＿＿。（3）0（　）正数，（　）负数。</p>
+<p><strong>解题过程</strong></p>
+<p>（1） + 10℃（或 10℃）；<strong>-6℃</strong>（2）<strong>-80 元</strong>（3）填"<strong>不是，也不是</strong>"。</p>
+<p><strong>方法点拨</strong>：理解正负数的前提是识别"相反意义的量"，记法关键看基准（0 点）。</p></div>
+<div class="example-box callout" id="example-box-8"><p class="callout-title">判断题·基础｜0 与负数比较</p><p><strong>题目</strong>：（1）一个数不是正数就是负数。（2）-10 比 -3 大。（3）海拔 -50 米表示比海平面低 50 米。</p>
+<p><strong>解题过程</strong></p>
+<p>（1）<strong>×</strong>—— 0 既不是正数也不是负数。 （2）<strong>×</strong>—— 负数比较，数字越大反而越小，-10 &lt; -3。 (3)<strong>√</strong></p>
+<p><strong>方法点拨</strong>：判断核心是"0 的特殊性"和"负数大小比较规则"。</p></div>
+<div class="example-box callout" id="example-box-9"><p class="callout-title">解答题·中等｜海拔问题</p><p><strong>题目</strong>：A 地海拔 + 300m，B 地海拔 -120m，求两地高度差。</p>
+<p><strong>解题过程</strong></p>
+<ul><li>300m 表示高于海平面 300 米；-120m 表示低于海平面 120 米。</li></ul>
+<p>两地相差：300 + 120 =<strong>420（米）</strong></p>
+<p><strong>方法点拨</strong>：一个在海平面以上、一个以下，两地之差 = 两个绝对值之和（不能算成 300 - 120）。</p></div>
+<h2 id="sec-14">方法总结</h2>
+<p>-<strong>正负数记法</strong>：找"相反意义"→ 确定正方向 → 用 + /- 记录。 -<strong>比较大小</strong>：两个负数比大小，绝对值大的反而小。 -<strong>求两地之差</strong>：异号（一高一低）→ 差 = 绝对值之和；同号（同侧）→ 差 = 绝对值之差。 -<strong>数轴法</strong>：画数轴标点，直观看左右大小关系。</p>
+<div class="pitfall callout" id="pitfall-3"><p class="callout-title">易错提醒</p><p>1.<strong>0 的分类</strong>：0 既不是正数也不是负数，不要遗漏。 2.<strong>负数比大小</strong>：-5 &lt; -2，不要搞反方向。 3.<strong>基准要统一</strong>：题目说"向东为正"时向西就记负；基准变了，正负号跟着变。 4.<strong>海拔计算</strong>：海拔差不能直接 300 - 120 = 180，应为 300 + 120 = 420。</p></div>
+<h2 id="sec-15">举一反三（附答案）</h2>
+<ol><li>向东走 50 米记作 + 50 米，向西走 30 米记作什么？<strong>答</strong>：-30 米。</li><li>比较 -8 与 -5。<strong>答</strong>：-8 &lt; -5。</li><li>甲地海拔 -200m，乙地 + 500m，两地相差多少米？<strong>答</strong>：200 + 500 = 700 米。</li><li>仓库存入 120 袋记作 + 120，取出 85 袋记作什么？<strong>答</strong>：-85 袋。</li></ol>
+<hr>
+<h1 id="sec-16">数与运算 5　数字与数位</h1>
+<p>任何一个十进制整数，都可以按数位写成若干个计数单位与对应数字乘积的和：</p>
+<p><span class="math-inline">\(345678 = 3 \times 10^{5} + 4 \times 10^{4} + 5 \times 10^{3} + 6 \times 10^{2} + 7 \times 10 + 8\)</span></p>
+<p>把一个多位数的数位顺序颠倒，或把数字分一分、合一合、挪一挪，就变出这类<strong>数字与数位问题</strong>。常考三类题型：① 数字的个数（某个数字出现多少次）；② 数字和（各数位数字之和）；③ 变换数字位置（如 ab 变 ba）。</p>
+<h2 id="sec-17">两条核心规律</h2>
+<p><strong>规律 1｜小数点移动</strong>：小数点每向右移动一位，数扩大到原来的 10 倍；每向左移动一位，缩小到原来的 <span class="math-inline">\(\displaystyle \frac{1}{10}\)</span>。此类问题用方程解最简便。</p>
+<blockquote><p><strong>例</strong>：把一个数的小数点向右移动一位后，所得的数比原数大 31.5，求原数。 设原数为 x，则新数为 10x：10x - x = 31.5，9x = 31.5，<strong>x = 3.5</strong>。</p></blockquote>
+<p><strong>规律 2｜两位数交换数位</strong>：两位数 ab（十位 a，个位 b）与交换后的 ba 之差一定是 9 的倍数：</p>
+<div class="table-scroll"><table><thead><tr><th>关系式</th><th>表达式</th></tr></thead><tbody><tr><td>数位交换之差</td><td><span class="math-inline">\(ab - ba = (10a + b) - (10b + a) = 9(a - b)\)</span></td></tr></tbody></table></div>
+<p>数位差多少，交换后的差就是 9 的多少倍；知道差就能求出两数位之差，再配合数位之和即可定出这个两位数。</p>
+<div class="keypoint callout" id="keypoint-4"><p class="callout-title">常用解法</p><p>分合变形（拆成计数单位之和）· 一一列举 · 极端化策略 · 代数法（设未知数、列方程）。</p></div>
+<h2 id="sec-18">个位数字（尾数）的周期表</h2>
+<p>求大数乘方之和的个位数字，关键是看<strong>底数的个位数字</strong>，它的幂的个位数字按固定周期循环，只需用指数除以周期看余数。</p>
+<div class="table-scroll"><table><thead><tr><th>底数的个位</th><th>幂的个位循环（依次出现）</th><th>周期</th></tr></thead><tbody><tr><td>0 / 1 / 5 / 6</td><td>0 / 1 / 5 / 6（不变）</td><td>1</td></tr><tr><td>2</td><td>2 → 4 → 8 → 6</td><td>4</td></tr><tr><td>3</td><td>3 → 9 → 7 → 1</td><td>4</td></tr><tr><td>4</td><td>4 → 6</td><td>2</td></tr><tr><td>7</td><td>7 → 9 → 3 → 1</td><td>4</td></tr><tr><td>8</td><td>8 → 4 → 2 → 6</td><td>4</td></tr><tr><td>9</td><td>9 → 1</td><td>2</td></tr></tbody></table></div>
+<p><strong>用法</strong>：指数 ÷ 周期，余 r ≠ 0 取循环中的第 r 个；<strong>余 0 取循环中的最后一个</strong>。</p>
+<div class="example-box callout" id="example-box-10"><p class="callout-title">选择题·较难｜尾数判断</p><p><strong>题目</strong>：下列各数的尾数是 1 的是（　） <ul><li><span class="math-inline">\(A．89^{102} + 47^{63}\)</span></li> <li><span class="math-inline">\(B．59^{163} + 2^{98}\)</span></li> <li><span class="math-inline">\(C．78^{87} + 87^{78}\)</span></li> <li><span class="math-inline">\(D．2^{105} + 3^{57} + 7^{45}\)</span></li></p></ul>
+<p><strong>解题过程</strong></p>
+<p>只看底数的个位，用周期表逐项求尾数再相加取个位。</p>
+<ul><li>A 项：89 个位 9，周期 2，102 ÷ 2 余 0 → 尾数 1；47 个位 7，周期 4，63 ÷ 4 余 3 → 尾数 3；和的尾数 4，排除。</li><li>B 项：59 个位 9，163 ÷ 2 余 1 → 尾数 9；<span class="math-inline">\(2^{98}\)</span> 中 98 ÷ 4 余 2 → 尾数 4；和的尾数 3，排除。</li><li>C 项：78 个位 8，87 ÷ 4 余 3 → 尾数 2；87 个位 7，78 ÷ 4 余 2 → 尾数 9；和的尾数 2 + 9 = 11 →<strong>个位 1，符合</strong>。</li><li>D 项：105 ÷ 4 余 1 → 2；57 ÷ 4 余 1 → 3；45 ÷ 4 余 1 → 7；和的尾数 2 + 3 + 7 = 12 → 2，排除。</li></ul>
+<p>答案：<strong>C</strong></p>
+<p><strong>方法点拨</strong>：多项相加时只需把各项尾数相加再取个位，切不可把指数直接相加去求尾数。</p></div>
+<div class="example-box callout" id="example-box-11"><p class="callout-title">选择题·难｜数字和</p><p><strong>题目</strong>：若 a = (1515…15) × (33…3)，前者是 1004 个"15"，后者是 2008 个"3"，则 a 的所有数位上的数字和等于（　） A．18063 B．18072 C．18079 D．18054</p>
+<p><strong>解题过程</strong></p>
+<p><strong>第一步：变形，把"3"变成"9"。</strong>1515…15 = 3 × 5050…5，于是 a = (5050…5) × 3 × (33…3) = (5050…5) × (99…9) = (5050…5) × <span class="math-inline">\((10^{2008}\)</span> - 1)。 （为什么要变成 9？因为 99…9 = <span class="math-inline">\(10^{2008}\)</span> - 1，乘上它等于"左移 2008 位再减自身"，退位后数字呈整齐规律，才好算数字和。）</p>
+<p><strong>第二步：先小后大找规律。</strong>n = 2：1515 × 3333 = 5049495 →「50｜49 49｜5」；n = 3：151515 × 333333 = 50504949495 →「50 50｜49 49 49｜5」。 归纳：结果由 (n - 1) 组"50" + n 组"49" + 1 个"5" 排成。</p>
+<p><strong>第三步：代入 n = 1004 算数字和。</strong></p>
+<div class="table-scroll"><table><thead><tr><th>组成部分</th><th>组数</th><th>每组数字和</th><th>合计</th></tr></thead><tbody><tr><td>"50"组</td><td><span class="math-inline">\(1004 - 1 = 1003\)</span></td><td>5</td><td><span class="math-inline">\(1003 \times 5 = 5015\)</span></td></tr><tr><td>"49"组</td><td>1004</td><td>13</td><td><span class="math-inline">\(1004 \times 13 = 13052\)</span></td></tr><tr><td>末尾"5"</td><td>1</td><td>5</td><td>5</td></tr></tbody></table></div>
+<p>数字和 = 5015 + 13052 + 5 =<strong>18072</strong>，选<strong>B</strong>。</p>
+<p><strong>秒杀规律</strong>：n 个"15"与 2n 个"3"相乘，数字和恒为 18n。本题 18 × 1004 = 18072。</p></div>
+<h2 id="sec-19">方法总结</h2>
+<p>-<strong>尾数问题</strong>：看底数个位 → 查周期 → 指数除以周期 → 余 r 取第 r 个（余 0 取最后一个）→ 各项尾数相加再取个位。 -<strong>数字和问题</strong>：先变形成" × 99…9"或" × 100…0 ± …"；再用小例子找排列规律；最后按"组"求数字和。 -<strong>数位交换问题</strong>：设十位 a、个位 b，写成 10a + b 与 10b + a，两者之差为 9(a - b)，据此列式或方程。 -<strong>小数点移动</strong>：右移一位 × 10，左移一位 ÷ 10，用方程统一表示。</p>
+<div class="pitfall callout" id="pitfall-4"><p class="callout-title">易错提醒</p><ol><li>周期<strong>余数为 0 时取最后一个</strong>，很多同学错取第一个（如 <span class="math-inline">\(9^{102}\)</span> 的尾数是 1，不是 9）。</li><li>尾数相加后只保留个位，进位要舍去（9 + 4 = 13，尾数取 3）。</li><li>把 1515…15 变形为 3 × 5050…5 时，注意"5 比 0 多一个"。</li><li>求"数字和"不是求"数字个数"，也不要算错 5050…5 的位数（本题共 2007 位）。</li><li>ab 表示一个两位数（a ≠ 0），不要误写成 a × b。</li></ol></div>
+<h2 id="sec-20">举一反三（附答案）</h2>
+<ol><li>求 <span class="math-inline">\(2^{2026}\)</span> + <span class="math-inline">\(3^{2026}\)</span> 的个位数字。<strong>答</strong>：2026 ÷ 4 余 2 → 4；余 2 → 9；4 + 9 = 13，个位是<strong>3</strong>。</li><li>一个两位数，十位与个位数字之和是 9，对调后新数比原数大 27，求原数。<strong>答</strong>：9(b - a) = 27 → b - a = 3，又 a + b = 9 → a = 3、b = 6，原数<strong>36</strong>。</li><li>一个数的小数点右移一位后比原数大 31.5，求原数。<strong>答</strong>：10x - x = 31.5 →<strong>3.5</strong>。</li><li>求 <span class="math-inline">\(78^{87}\)</span> 的个位数字。<strong>答</strong>：8 的周期为 8、4、2、6，87 ÷ 4 余 3 →<strong>2</strong>。</li></ol>
+
+
+</article>
+
+</body>
+</html>

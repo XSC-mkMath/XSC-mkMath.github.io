@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>小升初数学考点合集 · 应用题 · 行程问题</title>
+<style>
+/* ===========================================================================
+   _core.css —— 领域组件的共享结构样式（被 build.py 在每套主题之前加载）
+   ---------------------------------------------------------------------------
+   契约：本文件是「新增领域块」的唯一结构样式来源。所有规则只用 CSS 变量表达，
+   因此换主题时只需在主题文件的 :root 里改变量、或补领域组件选择器覆盖，无需重写
+   整块。经典排版（正文/标题/表格/图/公式/callout/定理族）仍由各主题自带；本文件
+   只补 multi-style 时代没有的调研组件：图表、KPI 卡、风险条款卡、内容盒、方案对比
+   卡、技术流程节点。
+
+   变量分层：
+   - 主题应定义的基础变量（--color-text / --color-muted / --color-accent /
+     --color-rule / --color-bg 等）本文件只「使用」，不定义。
+   - 领域组件专属变量（--chart-1..8 图表色板、--sem-pos/warn/neg 语义色、
+     --chart-height 画布高度）在此给出无障碍默认值；主题可在自己的 :root 覆盖。
+     因为主题在 core 之后加载，同为 :root 的覆盖会生效。
+   =========================================================================== */
+
+:root {
+  /* 分类图表色板：默认 Okabe-Ito 无障碍 8 色（色盲友好、灰度可分辨）。 */
+  --chart-1: #0072B2;
+  --chart-2: #E69F00;
+  --chart-3: #009E73;
+  --chart-4: #CC79A7;
+  --chart-5: #56B4E9;
+  --chart-6: #D55E00;
+  --chart-7: #F0E442;
+  --chart-8: #999999;
+  /* 语义色：正面/中性提示/负面（风险分级、KPI 涨跌都复用，去 emoji 靠颜色）。 */
+  --sem-pos:  #1f8a5b;
+  --sem-warn: #c98a1a;
+  --sem-neg:  #c0392b;
+  /* 图表画布默认高度（可被 --extra-css 或主题覆盖）。 */
+  --chart-height: 400px;
+  /* 外链色：[ID](url) 渲染为 <a class="ref">[ID]</a> 的统一配色，
+     主题可在自己的 :root 覆盖以贴合主题色。 */
+  --ref-color: #1a73e8;
+}
+
+/* 页眉日期是页眉署名行的子元素；多数主题只样式化 .doc-byline，这里给 .doc-date
+   一个跨主题的默认颜色（主题若自定义会覆盖它），使 class 契约完整。 */
+.doc-byline .doc-date { color: var(--color-muted); }
+
+/* --- 外链：[ID](url) → <a class="ref" href="url" rel="noopener" target="_blank">[ID]</a) -
+   build.py 给所有外链 markdown 链接打 .ref 并把显示文本包成 [ID]；这里只给结构样式：
+   用 --ref-color 上色、缩小字号、去下划线/底边（与各主题 a { border-bottom } 区分开）。
+   类选择器优先级高于元素选择器 a，故主题里的 a 规则不会盖掉它；主题可在 :root 覆盖
+   --ref-color 以贴合自身配色。 */
+.ref {
+  color: var(--ref-color);
+  text-decoration: none;
+  border-bottom: none;
+  font-size: .85em;
+  white-space: nowrap;
+}
+
+/* --- 表格自适应：宽表横向滚动，不撑破正文宽度（PC 与移动端一致） ---------- */
+/* build.py 把每张 <table> 包进 <div class="table-scroll">。窄表正常铺满 100%；
+   列多 / 长 token 使表格 min-content 超过正文宽度时，在此处横向滚动，正文整体
+   宽度与边距不被撑破。不强制 white-space:nowrap，让单元格文字优先换行自适应，
+   只在确有不可断内容时才滚动。 */
+.table-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  width: 100%;
+}
+.table-scroll > table { margin-top: 0; }
+.table-scroll > table > caption { caption-side: top; }
+
+/* --- 图表（ECharts 画布 + 标题；配色由 build.py 的 init 脚本注入） --------- */
+.chart-figure { margin: 1.8em 0; }
+.chart-title {
+  font-weight: 700; color: var(--color-text); font-size: .96rem;
+  margin: 0 0 .5em; text-align: center;
+}
+.chart-title .fignum { color: var(--color-accent); }
+.chart {
+  width: 100%; height: var(--chart-height); min-height: 240px;
+}
+
+/* --- KPI 卡片 / 网格 ------------------------------------------------------ */
+.kpi-grid {
+  display: grid; gap: .9rem; margin: 1.4em 0;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+}
+.kpi-card {
+  padding: 1rem 1.1rem; border-radius: 10px;
+  background: color-mix(in srgb, var(--color-accent) 5%, var(--color-bg));
+  border: 1px solid var(--color-rule);
+  border-top: 3px solid var(--color-accent);
+}
+.kpi-trend-up   { border-top-color: var(--sem-pos); }
+.kpi-trend-down { border-top-color: var(--sem-neg); }
+.kpi-value {
+  font-size: 1.7rem; font-weight: 700; line-height: 1.15;
+  color: var(--color-text); letter-spacing: -.01em;
+}
+.kpi-label { font-size: .82rem; color: var(--color-muted); margin-top: .25rem; }
+.kpi-delta {
+  display: inline-block; margin-top: .5rem; font-size: .8rem; font-weight: 600;
+  padding: .08em .5em; border-radius: 999px;
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+.kpi-delta.kpi-up   { color: var(--sem-pos); }
+.kpi-delta.kpi-down { color: var(--sem-neg); }
+.kpi-delta.kpi-flat { color: var(--color-muted); }
+.kpi-note { font-size: .85rem; color: var(--color-muted); margin-top: .5rem; }
+.kpi-note p { margin: .2em 0; }
+
+/* --- 风险条款卡（彩色左边框替代 emoji；等级 risk-high/medium/low） -------------------------------------- */
+.clause-card {
+  margin: 1.2em 0; padding: .9em 1.1em; border-radius: 0 8px 8px 0;
+  background: color-mix(in srgb, var(--color-rule) 22%, var(--color-bg));
+  border-left: 4px solid var(--color-muted);
+}
+.clause-card.risk-high   { border-left-color: var(--sem-neg); }
+.clause-card.risk-medium { border-left-color: var(--sem-warn); }
+.clause-card.risk-low    { border-left-color: var(--sem-pos); }
+.clause-head { margin: 0 0 .4em; font-weight: 700; }
+
+/* --- 内容盒：核心发现 / 研究方法 / 行动建议 / 局限 ------------------------ */
+.content-box {
+  margin: 1.4em 0; padding: 1em 1.2em; border-radius: 8px;
+  background: color-mix(in srgb, var(--color-accent) 4%, var(--color-bg));
+  border: 1px solid var(--color-rule); border-left: 4px solid var(--color-accent);
+}
+.content-box .box-title {
+  margin: 0 0 .5em; font-weight: 700; color: var(--color-accent);
+  font-size: .95rem; letter-spacing: .01em;
+}
+.content-box p:last-child, .content-box ul:last-child, .content-box ol:last-child { margin-bottom: 0; }
+.box-keyfindings { border-left-color: var(--color-accent); }
+.box-keyfindings .box-title { color: var(--color-accent); }
+.box-methodology { border-left-color: var(--color-muted); }
+.box-methodology .box-title { color: var(--color-muted); }
+.box-recommendations { border-left-color: var(--sem-pos); }
+.box-recommendations .box-title { color: var(--sem-pos); }
+.box-limitations { border-left-color: var(--sem-warn); }
+.box-limitations .box-title { color: var(--sem-warn); }
+
+/* --- 方案对比卡 ---------------------------------------------------------- */
+.method-grid {
+  display: grid; gap: 1rem; margin: 1.4em 0;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+}
+.method-card {
+  padding: 1rem 1.1rem; border: 1px solid var(--color-rule); border-radius: 10px;
+  background: var(--color-bg);
+}
+.method-title {
+  margin: 0 0 .6em; font-weight: 700; color: var(--color-accent);
+  padding-bottom: .35em; border-bottom: 1px solid var(--color-rule);
+}
+.method-pros, .method-cons { margin: .6em 0; }
+.proscons-title { margin: 0 0 .2em; font-weight: 700; font-size: .85rem; }
+.method-pros .proscons-title { color: var(--sem-pos); }
+.method-cons .proscons-title { color: var(--sem-neg); }
+.method-pros ul, .method-cons ul { margin: .2em 0 .2em 1.2em; }
+
+/* --- 技术流程（横向节点 + CSS 箭头，去 emoji） --------------------------- */
+.tech-flow {
+  display: flex; flex-wrap: wrap; align-items: stretch; gap: .4rem;
+  margin: 1.4em 0;
+}
+.tech-node {
+  flex: 1 1 150px; min-width: 130px; padding: .8em 1em;
+  border: 1px solid var(--color-rule); border-radius: 8px;
+  background: color-mix(in srgb, var(--color-accent) 5%, var(--color-bg));
+}
+.tech-node-title { margin: 0 0 .3em; font-weight: 700; color: var(--color-accent); }
+.tech-node p { margin: .2em 0; font-size: .9rem; }
+.tech-arrow {
+  align-self: center; flex: 0 0 auto; width: 0; height: 0;
+  border-top: 7px solid transparent; border-bottom: 7px solid transparent;
+  border-left: 11px solid var(--color-muted);
+}
+
+@media (max-width: 640px) {
+  .tech-flow { flex-direction: column; }
+  .tech-arrow {
+    align-self: center; border-left: 7px solid transparent;
+    border-right: 7px solid transparent; border-top: 11px solid var(--color-muted);
+    border-bottom: 0;
+  }
+}
+
+@media print {
+  .chart { break-inside: avoid; }
+  .kpi-card, .clause-card, .method-card, .content-box, .tech-node { break-inside: avoid; }
+  .table-scroll { overflow: visible; }   /* PDF 不滚动：表格原样排出，由分页处理 */
+}
+
+
+/* ===========================================================================
+   quanta.css —— 科学主题 · 现代科普杂志（Quanta / Nautilus 气质）
+   ---------------------------------------------------------------------------
+   设计语言：纯白版面上「几何无衬线标题 + 衬线正文」的经典科学杂志混排；
+   鸢尾紫主色，紫→青短渐变作为全篇唯一装饰母题（标题区顶带、章节下划线、
+   摘要左缘）；圆角软卡片、明快而不闹的八色图表板。理性、好奇、有生气——
+   科技趋势、前沿研究、科普长文的首选。
+
+   自包含主题：在 _core.css 之后加载，完整覆盖全部领域组件，
+   与 build.py 的 class 契约（reference/render/markup.md）完全一致。
+   =========================================================================== */
+
+:root {
+  --font-body: "Charter", "Iowan Old Style", Georgia, "Noto Serif CJK SC", "Source Han Serif SC", "Songti SC", serif;
+  --font-head: "Avenir Next", "Avenir", Futura, "Trebuchet MS", -apple-system, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  --font-mono: "SFMono-Regular", Menlo, Consolas, "Noto Sans Mono CJK SC", monospace;
+
+  --color-text: #1b1e27;
+  --color-muted: #676e80;
+  --color-accent: #4b3fd6;            /* 鸢尾紫 */
+  --color-accent-soft: #f1f0fd;
+  --color-spark: #0aa4b4;             /* 渐变终点：数据青 */
+  --color-rule: #e5e7ef;
+  --color-bg: #ffffff;
+
+  --measure: 55rem;
+  --base-size: 17px;
+  --leading: 1.72;
+
+  /* 图表色板：鸢尾紫锚定的明快科学色，灰度可分辨 */
+  --chart-1: #4b3fd6;
+  --chart-2: #0aa4b4;
+  --chart-3: #f5a524;
+  --chart-4: #ee5b6a;
+  --chart-5: #2fa34f;
+  --chart-6: #9755c9;
+  --chart-7: #5e6b85;
+  --chart-8: #b3b8c6;
+
+  --sem-pos: #1d8a48;
+  --sem-warn: #cf8409;
+  --sem-neg: #d63d54;
+  --ref-color: #4b3fd6;
+  --chart-height: 390px;
+
+  --grad: linear-gradient(90deg, var(--color-accent) 0%, var(--color-spark) 100%);
+}
+
+html { background: #f2f3f7; }
+body {
+  margin: 0;
+  color: var(--color-text);
+  background: var(--color-bg);
+  font: var(--base-size)/var(--leading) var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+.report {
+  max-width: var(--measure);
+  margin: 0 auto;
+  padding: 4rem 3rem 6rem;
+  background: var(--color-bg);
+  box-shadow: 0 2px 30px rgba(30, 30, 60, 0.07);
+}
+
+/* --- 标题区：渐变顶带 + 几何大题 + 衬线斜体副题 ----------------------------- */
+.doc-header {
+  margin-bottom: 2.8rem;
+  padding-bottom: 1.8rem;
+  border-bottom: 1px solid var(--color-rule);
+}
+.doc-header::before {
+  content: "";
+  display: block;
+  width: 76px;
+  height: 7px;
+  border-radius: 4px;
+  background: var(--grad);
+  margin-bottom: 1.7rem;
+}
+.doc-title {
+  font-family: var(--font-head);
+  font-size: clamp(2.2rem, 5.2vw, 3.1rem);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.022em;
+  margin: 0 0 0.7rem;
+  color: var(--color-text);
+}
+.doc-subtitle {
+  font-size: 1.28rem;
+  font-style: italic;
+  color: var(--color-muted);
+  line-height: 1.45;
+  margin: 0 0 1.2rem;
+  max-width: 42rem;
+}
+.doc-byline {
+  font-family: var(--font-head);
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.13em;
+  color: var(--color-muted);
+  margin: 1.2rem 0 0;
+}
+.doc-author { color: var(--color-accent); }
+.doc-byline .doc-date { color: var(--color-muted); }
+
+/* --- 摘要：导语——大号衬线 + 渐变左缘 ---------------------------------------- */
+.abstract {
+  margin: 0 0 3rem;
+  padding: 0.4rem 0 0.4rem 1.6rem;
+  border-left: 4px solid transparent;
+  border-image: linear-gradient(180deg, var(--color-accent), var(--color-spark)) 1;
+}
+.abstract-title {
+  font-family: var(--font-head);
+  font-size: 0.74rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  color: var(--color-accent);
+  margin: 0 0 0.7rem;
+}
+.abstract p {
+  font-size: 1.12rem;
+  line-height: 1.62;
+  color: #3c4152;
+  margin: 0 0 0.7rem;
+}
+.abstract p:last-child { margin-bottom: 0; }
+
+/* --- 章节标题：几何无衬线 + 渐变短下划线 --------------------------------------- */
+.doc-body h1, .doc-body h2, .doc-body h3, .doc-body h4 {
+  font-family: var(--font-head);
+  font-weight: 800;
+  line-height: 1.22;
+  letter-spacing: -0.012em;
+  color: var(--color-text);
+  margin: 2.5em 0 0.7em;
+}
+.doc-body h1 { font-size: 1.65rem; }
+.doc-body h1::after {
+  content: "";
+  display: block;
+  width: 42px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--grad);
+  margin-top: 0.4em;
+}
+.doc-body h2 { font-size: 1.3rem; }
+.doc-body h3 { font-size: 1.1rem; }
+.doc-body h4 {
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--color-muted);
+}
+.secnum { color: var(--color-accent); margin-right: 0.5em; font-variant-numeric: tabular-nums; }
+
+/* --- 正文 ------------------------------------------------------------------------ */
+.doc-body p { margin: 0 0 1.1rem; }
+ul, ol { margin: 0.65em 0 1.2em 1.45em; padding: 0; }
+li { margin: 0.4em 0; }
+li::marker { color: var(--color-accent); }
+
+a {
+  color: var(--color-accent);
+  text-decoration: none;
+  border-bottom: 1px solid rgba(75, 63, 214, 0.3);
+}
+a:hover { border-bottom-color: var(--color-accent); }
+a.xref { font-family: var(--font-head); font-size: 0.94em; font-weight: 700; border-bottom: none; }
+a.ref { border-bottom: none; }
+.xref-broken { color: var(--sem-neg); font-weight: 700; background: #fdedee; padding: 0 0.25em; }
+
+/* --- callout：软圆角雾面卡 ---------------------------------------------------------- */
+.callout {
+  margin: 1.7em 0;
+  padding: 1.15em 1.4em;
+  background: #f6f7fa;
+  border-radius: 12px;
+  border: 1px solid var(--color-rule);
+}
+.callout-title {
+  font-family: var(--font-head);
+  font-weight: 800;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  margin: 0 0 0.55em;
+  color: var(--color-muted);
+}
+.callout p:last-child, .callout ul:last-child, .callout ol:last-child { margin-bottom: 0; }
+.note    { background: var(--color-accent-soft); border-color: #ddd9f8; }
+.note .callout-title { color: var(--color-accent); }
+.info    { background: #ecf8fa; border-color: #cfeef2; }
+.info .callout-title { color: #0a7f8c; }
+.tip, .takeaway { background: #edf8f0; border-color: #d3ecdb; }
+.tip .callout-title, .takeaway .callout-title { color: var(--sem-pos); }
+.warning { background: #fdf1ec; border-color: #f6d9cd; }
+.warning .callout-title { color: #c4570f; }
+.summary { background: #f6f7fa; }
+.summary .callout-title { color: var(--color-accent); }
+
+/* --- 定理族：定义卡 ------------------------------------------------------------------- */
+.theorem-block {
+  margin: 1.7em 0;
+  padding: 1.1em 1.4em;
+  background: var(--color-accent-soft);
+  border: 1px solid #ddd9f8;
+  border-radius: 12px;
+}
+.thm-title { margin: 0 0 0.4em; }
+.thm-head {
+  font-family: var(--font-head);
+  font-weight: 800;
+  font-size: 0.88em;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--color-accent);
+}
+.proof { margin: 1.2em 0; color: var(--color-muted); }
+.proof-title { display: inline; font-style: italic; font-weight: 700; margin-right: 0.4em; }
+.proof-title + * { display: inline; }
+.qed { float: right; color: var(--color-muted); }
+
+/* --- 图 ----------------------------------------------------------------------------------- */
+.figure { margin: 2.2em 0; text-align: center; }
+.figure img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 12px;
+  box-shadow: 0 4px 20px rgba(30, 30, 60, 0.1);
+}
+figcaption {
+  font-family: var(--font-head);
+  font-size: 0.82rem;
+  color: var(--color-muted);
+  margin-top: 0.9em;
+}
+figcaption p { display: inline; margin: 0; }
+.fignum { font-weight: 800; color: var(--color-accent); margin-right: 0.3em; }
+
+/* --- 表格 ------------------------------------------------------------------------------------ */
+table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 1.9em 0;
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+caption {
+  caption-side: top;
+  text-align: left;
+  font-family: var(--font-head);
+  font-size: 0.82rem;
+  color: var(--color-muted);
+  margin-bottom: 0.6em;
+}
+.tabnum { font-weight: 800; color: var(--color-accent); }
+th, td { padding: 0.62em 0.95em; text-align: left; border-bottom: 1px solid var(--color-rule); }
+thead th {
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+  font-family: var(--font-head);
+  font-weight: 800;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  border-bottom: 2px solid #ddd9f8;
+}
+thead th:first-child { border-radius: 8px 0 0 0; }
+thead th:last-child { border-radius: 0 8px 0 0; }
+tbody tr:hover { background: #f8f8fd; }
+
+/* --- 公式 -------------------------------------------------------------------------------------- */
+.math-block { margin: 1.5em 0; text-align: center; position: relative; overflow-x: auto; }
+.eqnum { position: absolute; right: 0; top: 50%; transform: translateY(-50%); color: var(--color-muted); }
+
+/* --- 代码与引用 ---------------------------------------------------------------------------------- */
+pre.code {
+  font-family: var(--font-mono);
+  font-size: 0.84rem;
+  line-height: 1.55;
+  background: #1e2130;
+  color: #e5e9f4;
+  padding: 1.1em 1.3em;
+  border-radius: 12px;
+  overflow-x: auto;
+}
+code {
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+  background: #eff0f6;
+  padding: 0.12em 0.4em;
+  border-radius: 5px;
+}
+pre.code code { background: none; padding: 0; }
+blockquote {
+  margin: 2.2em 0;
+  padding: 0 1.5em;
+  border: none;
+  text-align: center;
+  font-size: 1.3rem;
+  line-height: 1.5;
+  font-style: italic;
+  color: var(--color-accent);
+}
+blockquote p { margin: 0 0 0.5em; }
+hr { border: none; margin: 3em auto; width: 76px; height: 4px; border-radius: 2px; background: var(--grad); opacity: 0.55; }
+
+/* --- 图表 ------------------------------------------------------------------------------------------ */
+.chart-figure { margin: 2.1em 0; }
+.chart-title {
+  font-family: var(--font-head);
+  font-weight: 800;
+  font-size: 0.92rem;
+  color: var(--color-text);
+  margin: 0 0 0.7em;
+  text-align: center;
+}
+.chart-title .fignum { color: var(--color-accent); margin-right: 0.3em; }
+.chart { width: 100%; height: var(--chart-height); min-height: 240px; }
+
+/* --- KPI 卡片 ---------------------------------------------------------------------------------------- */
+.kpi-grid {
+  display: grid;
+  gap: 1rem;
+  margin: 1.8em 0;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+}
+.kpi-card {
+  padding: 1.15rem 1.25rem 1.05rem;
+  background: #fbfbfe;
+  border: 1px solid var(--color-rule);
+  border-radius: 14px;
+  border-top: 4px solid var(--color-accent);
+  box-shadow: 0 2px 10px rgba(30, 30, 60, 0.05);
+}
+.kpi-trend-up   { border-top-color: var(--sem-pos); }
+.kpi-trend-down { border-top-color: var(--sem-neg); }
+.kpi-trend-flat { border-top-color: var(--color-muted); }
+.kpi-value {
+  font-family: var(--font-head);
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  color: var(--color-text);
+  font-variant-numeric: tabular-nums;
+}
+.kpi-label {
+  font-family: var(--font-head);
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.11em;
+  color: var(--color-muted);
+  margin-top: 0.4rem;
+}
+.kpi-delta {
+  display: inline-block;
+  margin-top: 0.55rem;
+  font-family: var(--font-head);
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 0.14em 0.65em;
+  border-radius: 999px;
+  font-variant-numeric: tabular-nums;
+  background: #eef0f4;
+}
+.kpi-delta.kpi-up   { color: var(--sem-pos); background: #e2f4e8; }
+.kpi-delta.kpi-down { color: var(--sem-neg); background: #fbe8ea; }
+.kpi-delta.kpi-flat { color: var(--color-muted); }
+.kpi-note { font-size: 0.84rem; color: var(--color-muted); margin-top: 0.5rem; }
+.kpi-note p { margin: 0.2em 0; }
+
+/* --- 风险条款卡 ---------------------------------------------------------------------------------------- */
+.clause-card {
+  margin: 1.5em 0;
+  padding: 1.05em 1.35em;
+  background: #f8f9fb;
+  border: 1px solid var(--color-rule);
+  border-left: 4px solid var(--color-muted);
+  border-radius: 0 12px 12px 0;
+}
+.clause-card.risk-high   { border-left-color: var(--sem-neg); background: #fdf3f4; }
+.clause-card.risk-medium { border-left-color: var(--sem-warn); background: #fdf7ea; }
+.clause-card.risk-low    { border-left-color: var(--sem-pos); background: #f0f9f3; }
+.clause-card p:last-child { margin-bottom: 0; }
+.clause-head { margin: 0 0 0.5em; font-family: var(--font-head); font-weight: 800; }
+
+/* --- 内容盒 --------------------------------------------------------------------------------------------- */
+.content-box {
+  margin: 1.8em 0;
+  padding: 1.2rem 1.45rem;
+  background: #fbfbfe;
+  border: 1px solid var(--color-rule);
+  border-radius: 14px;
+  position: relative;
+  overflow: hidden;
+}
+.content-box::before {                /* 左缘渐变细带 */
+  content: "";
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 5px;
+  background: linear-gradient(180deg, var(--color-accent), var(--color-spark));
+}
+.content-box .box-title {
+  margin: 0 0 0.6em;
+  font-family: var(--font-head);
+  font-weight: 800;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  color: var(--color-accent);
+}
+.content-box p:last-child, .content-box ul:last-child, .content-box ol:last-child { margin-bottom: 0; }
+.box-keyfindings::before     { background: linear-gradient(180deg, var(--color-accent), var(--color-spark)); }
+.box-methodology::before     { background: var(--color-muted); }
+.box-methodology .box-title  { color: var(--color-muted); }
+.box-recommendations::before { background: var(--sem-pos); }
+.box-recommendations .box-title { color: var(--sem-pos); }
+.box-limitations::before     { background: var(--sem-warn); }
+.box-limitations .box-title  { color: var(--sem-warn); }
+
+/* --- 方案对比卡 -------------------------------------------------------------------------------------------- */
+.method-grid {
+  display: grid;
+  gap: 1.1rem;
+  margin: 1.8em 0;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+}
+.method-card {
+  padding: 1.2rem 1.35rem;
+  background: #fff;
+  border: 1px solid var(--color-rule);
+  border-radius: 14px;
+  box-shadow: 0 2px 10px rgba(30, 30, 60, 0.05);
+}
+.method-title {
+  margin: 0 0 0.7em;
+  font-family: var(--font-head);
+  font-weight: 800;
+  font-size: 1.02rem;
+  color: var(--color-text);
+  padding-bottom: 0.5em;
+  border-bottom: 2px solid transparent;
+  border-image: var(--grad) 1;
+  border-image-slice: 0 0 1 0;
+}
+.method-pros, .method-cons { margin: 0.7em 0; }
+.proscons-title {
+  margin: 0 0 0.3em;
+  font-family: var(--font-head);
+  font-weight: 800;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.13em;
+}
+.method-pros .proscons-title { color: var(--sem-pos); }
+.method-cons .proscons-title { color: var(--sem-neg); }
+.method-pros ul, .method-cons ul { margin: 0.2em 0 0.2em 1.25em; }
+
+/* --- 技术流程 ------------------------------------------------------------------------------------------------ */
+.tech-flow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 0.6rem;
+  margin: 1.8em 0;
+}
+.tech-node {
+  flex: 1 1 150px;
+  min-width: 130px;
+  padding: 0.9em 1.1em;
+  background: linear-gradient(160deg, #fff 0%, var(--color-accent-soft) 100%);
+  border: 1px solid #ddd9f8;
+  border-radius: 12px;
+}
+.tech-node-title {
+  margin: 0 0 0.35em;
+  font-family: var(--font-head);
+  font-weight: 800;
+  font-size: 0.88rem;
+  color: var(--color-accent);
+}
+.tech-node p { margin: 0.2em 0; font-size: 0.86rem; color: var(--color-muted); }
+.tech-arrow {
+  align-self: center;
+  flex: 0 0 auto;
+  width: 0; height: 0;
+  border-top: 7px solid transparent;
+  border-bottom: 7px solid transparent;
+  border-left: 11px solid var(--color-accent);
+}
+
+/* --- 响应式 ----------------------------------------------------------------------------------------------------- */
+@media (max-width: 640px) {
+  .report { padding: 2.4rem 1.2rem 3.5rem; }
+  .doc-title { font-size: 2rem; }
+  .abstract p { font-size: 1.04rem; }
+  .kpi-grid { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
+  .method-grid { grid-template-columns: 1fr; }
+  .tech-flow { flex-direction: column; }
+  .tech-arrow {
+    align-self: center;
+    border-left: 7px solid transparent;
+    border-right: 7px solid transparent;
+    border-top: 11px solid var(--color-accent);
+    border-bottom: 0;
+  }
+}
+
+/* --- 打印 --------------------------------------------------------------------------------------------------------- */
+@media print {
+  html, body { background: #fff; }
+  .report { padding: 0; max-width: none; box-shadow: none; }
+  .doc-body h1, .doc-body h2, .doc-body h3 { break-after: avoid; }
+  .kpi-card, .clause-card, .method-card, .content-box, .tech-node, .figure img { break-inside: avoid; }
+  .chart { break-inside: avoid; }
+  .figure img, .kpi-card, .method-card { box-shadow: none; }
+  pre.code { background: #f4f4f4; color: #222; border: 1px solid var(--color-rule); }
+  a { color: var(--color-text); border-bottom: none; }
+}
+
+
+/* ===========================================================================
+   _polish.css —— 通用打磨层（非主题；下划线开头，不进入 --list-styles）
+   ---------------------------------------------------------------------------
+   由 build.py 在每次渲染时自动加载，级联固定为：
+       _core.css → 主题 → 本文件 → 可选 --extra-css
+   职责：跨主题一致的细节修正，不改变任何主题的气质。只做五类事：
+   数字排版（等宽对齐）、外链观感、嵌套列表间距、宽表滚动与图片兜底、
+   打印分页与可达性。全部规则变量驱动 / 低特异性，任何主题都可安全叠加；
+   主题如需不同行为，用更高特异性选择器或 --extra-css 覆盖即可。
+   =========================================================================== */
+
+/* --- 1. 数字排版：表格与 KPI 的数字一律等宽对齐 --------------------------- */
+td, th { font-variant-numeric: tabular-nums lining-nums; }
+.kpi-value, .kpi-delta, .eqnum, .secnum { font-variant-numeric: tabular-nums lining-nums; }
+
+/* --- 2. 外链：上标化处理，弱化对行文的打断 ----------------------------- */
+.ref {
+  /* font-size: 0.78em;
+  vertical-align: 0.28em;
+  line-height: 0; */
+  padding: 0 0.08em;
+}
+
+/* --- 3. 嵌套列表：子列表收紧上下间距（引擎支持嵌套后各主题的统一默认） ------ */
+li > ul, li > ol { margin: 0.25em 0 0.35em 1.25em; }
+
+/* --- 4. 图片与画布的兜底约束、宽表滚动条观感 -------------------------------- */
+img { max-width: 100%; height: auto; }
+.chart > canvas, .chart > div { max-width: 100%; }
+.table-scroll { scrollbar-width: thin; }
+.table-scroll::-webkit-scrollbar { height: 8px; }
+.table-scroll::-webkit-scrollbar-thumb {
+  background: var(--color-rule, #ccc);
+  border-radius: 4px;
+}
+
+/* --- 5. 可达性：键盘焦点可见 -------------------------------------------------- */
+a:focus-visible {
+  outline: 2px solid var(--color-accent, #06c);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+/* --- 6. 打印与 PDF：孤行/寡行、标题吸附、页边距、跨页表头 ---------------------- */
+@media print {
+  @page { margin: 18mm 16mm; }
+  p, li { orphans: 3; widows: 3; }
+  .doc-body h1, .doc-body h2, .doc-body h3, .doc-body h4 { break-after: avoid; }
+  .chart-figure, .figure, .math-block, .theorem-block,
+  .kpi-grid, .method-grid, .tech-flow { break-inside: avoid; }
+  .doc-header { break-after: avoid; }
+  thead { display: table-header-group; }   /* 跨页表格重复表头 */
+  .ref { color: inherit; }                 /* 打印时外链不抢焦点 */
+}
+
+
+/** 柔和字体 + 三色语义块 + 配图紧凑（叠加层，不改主题底色） **/
+@import url('https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.7.0/style.css');
+
+:root {
+  --font-body: "LXGW WenKai", "LXGW WenKai GB", "霞鹜文楷", "Kaiti SC", "KaiTi",
+               "Source Han Serif SC", "Noto Serif CJK SC", "Songti SC", "SimSun", serif;
+  --font-head: "LXGW WenKai", "LXGW WenKai GB", "霞鹜文楷", "Kaiti SC", "KaiTi",
+               "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+body { letter-spacing: 0.01em; }
+h1, h2, h3, h4 { letter-spacing: 0.02em; }
+
+/* 琥珀：解题关键与口诀 */
+.keypoint.callout { background:#fff6e2; border:1px solid #f0d9a6; border-left:7px solid #f5a524;
+                    border-radius:10px; padding:1.05em 1.3em; }
+.keypoint .callout-title { color:#9a5c00; text-transform:none; letter-spacing:.06em; font-size:.92rem; }
+.keypoint strong { color:#8a5200; }
+
+/* 青绿：经典例题 */
+.example-box.callout { background:#e9f6f8; border:1px solid #bfe0e6; border-left:7px solid #0aa4b4;
+                       border-radius:14px; padding:1.3em 1.5em; }
+.example-box .callout-title { color:#08646f; text-transform:none; letter-spacing:.06em; font-size:.98rem; }
+.example-box h3, .example-box h4 { display:none; }
+.callout table { background:#ffffff; }
+
+/* 红：易错提醒 */
+.pitfall.callout { background:#fdeef0; border:1px solid #f4c9cf; border-left:7px solid #ee5b6a;
+                   border-radius:10px; padding:1.05em 1.3em; }
+.pitfall .callout-title { color:#a3242f; text-transform:none; letter-spacing:.06em; font-size:.92rem; }
+.pitfall strong { color:#8f1f29; }
+
+/* 配图：按原始尺寸显示，同组并排 */
+.example-box img, .callout img, p img {
+  width: auto !important; height: auto !important;
+  max-width: 170px; max-height: 110px;
+  display: inline-block; vertical-align: middle;
+  margin: 2px 4px; padding: 2px 3px;
+  background:#fff; border:1px solid #dfe3ee; border-radius:6px;
+}
+p:has(> img) { display:flex; flex-wrap:wrap; align-items:center; gap:4px 12px; margin:.55em 0; }
+p:has(> img) > span, p:has(> img) > strong { flex:0 0 auto; }
+p:has(> img:only-child) img { max-width:300px; max-height:170px; }
+
+
+/* ===== 数学公式排版：与正文同号，仅保证分式为上下结构 ===== */
+.math-inline,
+.math-inline mjx-container,
+mjx-container { font-size: 1em !important; }
+.math-inline mjx-mfrac { font-size: 1em !important; }
+.math-inline mjx-msup, .math-inline mjx-msub { font-size: 0.75em !important; }
+.math-block mjx-container { font-size: 1.08em !important; }
+.math-inline { line-height: 1.75; }
+
+</style>
+<script>window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]]},svg:{fontCache:"global"}};</script><script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js" async></script>
+</head>
+<body>
+<article class="report">
+<header class="doc-header">
+<h1 class="doc-title">小升初数学考点合集 · 应用题 · 行程问题</h1>
+</header>
+
+<div class="doc-body">
+<blockquote><p>本册出自《奥数考点手册与经典例题》按大纲排序版，可单独打开复习或打印。 本册共 10 个模块：考点 48　相遇行程；考点 49　追及行程；考点 50　相遇问题；考点 54　环形问题；考点 53　钟面行程；考点 55　接送问题；考点 51　流水行船；考点 52　火车过桥；考点 56　上下坡问题；应用题 1　比例行程。</p></blockquote>
+<blockquote><p>大纲：应用题·行程问题 ①—④</p></blockquote>
+<h1 id="sec-1">考点 48　相遇行程（第 184 页）</h1>
+<p>相遇问题是行程问题的一个分支，探讨的是有关两个或几个物体<strong>相向而行</strong>或<strong>相背而行</strong>的问题。</p>
+<p>基本数量关系：<strong>路程和 = 速度和 × 相遇时间</strong></p>
+<ul><li>解题思路：在已知条件中清楚地找到三者，或运用三者之一解题；注意用<strong>画图</strong>来理顺三者之间的关系。</li></ul>
+<div class="example-box callout" id="example-box-1"><p class="callout-title">经典例题｜解答题 · 中档</p><p><strong>题目</strong>：小宇、小萍两人同时从A、B两地相向而行，24分钟后两人相遇．如果小宇每分钟行75米，小萍每分钟行50米，则A、B两地相距多少千米？</p>
+<p><strong>解题过程</strong></p>
+<p>解：24×(75+50) =24×125 =3000(米)</p>
+<p><strong>答</strong>：A、B两地相距3000千米．</p>
+<p><strong>方法点拨</strong>：根据相遇问题公式：速度和×相遇时间=路程和，列式解答，即AB两地的距离：24×(75+50)=3000(米)．</p></div>
+<hr>
+<div class="pitfall callout" id="pitfall-1"><p class="callout-title">易错提醒</p><ol><li><strong>用速度和不是速度差</strong>：相遇时间 = 总路程 ÷（甲速 + 乙速），速度差是追及问题才用的。</li><li><strong>不同时出发要先扣</strong>：一方先走时，先减去先行路程再算相遇时间，或把那一段分别计入各自路程。</li><li><strong>全程个数要数准</strong>：第 1 次相遇共行 1 个全程，第 2 次相遇共行 3 个全程，不要按 2 次算。</li></ol></div>
+<h1 id="sec-2">考点 49　追及行程（第 185 页）</h1>
+<p>追及问题的地点可以相同（如环形跑道上的追及问题），也可以不同，但<strong>方向一般是相同的</strong>。由于速度不同，就发生快的追及慢的问题。</p>
+<p>根据速度差、距离差和追及时间三者之间的关系，常用公式：</p>
+<div class="table-scroll"><table><thead><tr><th>关系式</th><th>表达式</th></tr></thead><tbody><tr><td>追及时间</td><td>距离差 ÷ 速度差</td></tr><tr><td>距离差</td><td>速度差 × 追及时间</td></tr><tr><td>速度差</td><td>距离差 ÷ 追及时间</td></tr><tr><td>速度差</td><td>快速 - 慢速</td></tr></tbody></table></div>
+<div class="keypoint callout" id="keypoint-1"><p class="callout-title">解题关键</p><p>在互相关联、互相对应的距离差、速度差、追及时间三者之中找出两者，然后运用公式求出第三者来达到解题目的。</p></div>
+<div class="example-box callout" id="example-box-2"><p class="callout-title">经典例题｜解答题 · 中档</p><p><strong>题目</strong>：甲乙两人同时从相距15千米的两地动身，同向而行，甲每小时行10千米，乙每小时行7千米，甲在乙的后面多少小时可以追上乙？</p>
+<p><strong>解题过程</strong></p>
+<p>解：15÷(10-7) =15÷3 =5(小时)．</p>
+<p><strong>答</strong>：5小时甲追上乙．</p>
+<p><strong>方法点拨</strong>：甲每小时行10千米，乙每小时行7千米，则两人的速度差是每小时10-7米，又开始时两人的距离差是15千米，则甲追上乙需要15÷(10-7)小时．</p></div>
+<hr>
+<div class="pitfall callout" id="pitfall-2"><p class="callout-title">易错提醒</p><ol><li><strong>距离差除以速度差</strong>：追及时间 = 距离差 ÷ 速度差；距离差可能是先行路程、一圈长度或起始领先量。</li><li><strong>环形追上多跑一圈</strong>：同向追上时距离差就是一圈长度，不是零。</li><li><strong>先出发的先算领先</strong>：一方先出发的题，先把领先的距离算出来再当作距离差。</li></ol></div>
+<h1 id="sec-3">考点 50　相遇问题（第 186 页）</h1>
+<p><strong>二次相遇</strong></p>
+<p>两个运动的物体同时由两地出发相向而行，在途中相遇，这类应用题叫相遇问题。<strong>第 1 次相遇共行 1 个全程，第 2 次相遇共行 3 个全程。</strong></p>
+<p>【数量关系】</p>
+<div class="table-scroll"><table><thead><tr><th>关系式</th><th>表达式</th></tr></thead><tbody><tr><td>相遇时间</td><td>总路程 ÷（甲速 + 乙速）</td></tr><tr><td>总路程</td><td>（甲速 + 乙速）× 相遇时间</td></tr></tbody></table></div>
+<p><strong>多次相遇</strong></p>
+<ol><li>直线多次相遇问题：从两地同时出发的直线多次相遇问题中，第 n 次相遇时，<strong>路程和</strong>等于第一次相遇时路程和的 <strong>(2n-1) 倍</strong>；每个人走的<strong>路程</strong>等于他第一次相遇时所走路程的 <strong>(2n-1) 倍</strong>。</li><li>环形多次相遇问题：从同一点出发、反向行驶的环形路线问题中，初次相遇所走的路程和为一圈。如果最初从同一点出发，那么第 n 次相遇时，每个人所走的总路程等于第一次相遇时他所走路程的 <strong>n 倍</strong>。</li></ol>
+<div class="example-box callout" id="example-box-3"><p class="callout-title">经典例题｜解答题 · 中档</p><p><strong>题目</strong>：小华和小明分别从一座桥的两端同时出发，往返于桥的两端之间．小华的速度是65米/分，小明的速度是70米/分，经过5分钟两人第二次相遇．这座桥长多少米？</p>
+<p><strong>解题过程</strong></p>
+<p>解：(65+70)×5÷3 =135×5÷3 =675÷3 =225(米) 答．这座桥有225米长．</p>
+<p><strong>方法点拨</strong>：第一次相遇两人走了一个桥长，然后分别走到桥头两人又走了一个桥长，返回后第二次相遇，两人又走了一个桥长，先用加法求出两人的速度和，再根据“路程=速度×时间”，求出两人的路程和，再除以3即可求出这座桥有多少米长．</p></div>
+<hr>
+<div class="pitfall callout" id="pitfall-3"><p class="callout-title">易错提醒</p><ol><li><strong>直线多次是 2n−1 倍</strong>：第 n 次相遇的总路程是第一次的 (2n − 1) 倍，每人走的路程也是同倍数，别按 n 倍算。</li><li><strong>环形反向是 n 倍</strong>：反向出发第 n 次相遇共行 n 圈，与直线的 (2n − 1) 规律不要混用。</li><li><strong>两次相遇求全程</strong>：第一次共 1 个全程、第二次共 3 个全程；用“距 A 地 a、距 B 地 b”时全程 = 3a − b，务必按此推导验证。</li></ol></div>
+<h1 id="sec-4">考点 54　环形问题（第 190 页）</h1>
+<p>环形问题属于行程问题中的经典题型，基本考试题型分三大类：</p>
+<p><strong>（1）首次相遇问题</strong></p>
+<div class="table-scroll"><table><thead><tr><th>关系式</th><th>表达式</th></tr></thead><tbody><tr><td>方向相同（追及）：追及距离</td><td>（大速度 - 小速度）× 追及时间</td></tr><tr><td>方向相异（相遇）：相遇距离</td><td>（大速度 + 小速度）× 相遇时间</td></tr></tbody></table></div>
+<p><strong>（2）n 次相遇问题</strong></p>
+<div class="table-scroll"><table><thead><tr><th>关系式</th><th>表达式</th></tr></thead><tbody><tr><td>方向相同：追及距离</td><td>n × 单圈距离</td></tr><tr><td>追及时间</td><td>n × 单次追及时间</td></tr><tr><td>方向相异：相遇距离</td><td>n × 单圈距离</td></tr><tr><td>相遇时间</td><td>n × 单次相遇时间</td></tr></tbody></table></div>
+<p><strong>（3）起点相遇问题</strong></p>
+<p>A、B 两物体从起点出发，又同时回到起点，在起点相遇的情况。</p>
+<div class="table-scroll"><table><thead><tr><th>关系式</th><th>表达式</th></tr></thead><tbody><tr><td>相遇时间</td><td>大时间与小时间的**最小公倍数</td></tr><tr><td>大时间</td><td>单圈距离 ÷ 大速度</td></tr><tr><td>小时间</td><td>单圈距离 ÷ 小速度</td></tr></tbody></table></div>
+<div class="example-box callout" id="example-box-4"><p class="callout-title">经典例题｜填空题 · 难</p><p><strong>题目</strong>：两名运动员在湖边环形跑道上练习长跑，甲每分钟跑250米，乙每分钟跑200米，两个同时同地同向出发，经过45分钟甲追上乙．如果两人同时同地反向出发，经过 ___ 分钟两人相遇．</p>
+<p><strong>解题过程</strong></p>
+<p>解：250×45-200×45=50×45=2250(米)； 设两人同时同地反向出发，经过x分钟两人相遇，根据题意可得方程： (250+200)×x=2250， 450x=2250， x=5，</p>
+<p><strong>答</strong>：两人同时同地反向出发，经过5分钟两人相遇． 故答案为：5．</p>
+<p><strong>方法点拨</strong>：此题要从两个方面分别分析： (1)要求甲乙如果两人同时同地反向出发，什么时间相遇，此题属于相遇问题，二人行驶路程之和=环形跑道1圈的长度；所以要解决这个问题，需要求出环形跑道的长度； (2)根据题干，两人同时同地出发，同向而跑，甲跑45分钟追上乙，此题属于追及问题，可知：甲45分钟行驶的路程-乙45分钟行驶的距离=环形跑道一圈的路程，由此求得环形跑道1圈的长度．</p></div>
+<hr>
+<div class="pitfall callout" id="pitfall-4"><p class="callout-title">易错提醒</p><ol><li><strong>同向追及反向相遇</strong>：同向第一次相遇多跑一圈；反向第一次相遇合跑一圈，方向必须先看清。</li><li><strong>起点相遇用最小公倍数</strong>：同时回到起点相遇的时间是两人单圈时间的最小公倍数，不是把圈数相加。</li><li><strong>多次相遇先定方向</strong>：同向第 n 次追及多跑 n 圈，反向第 n 次相遇合跑 n 圈，两种情况下“距离差/和”含义不同。</li></ol></div>
+<h1 id="sec-5">考点 53　钟面行程（第 189 页）</h1>
+<p><strong>1. 含义</strong>：研究钟面上时针与分针关系的问题，如两针重合、两针垂直、两针成一线、两针夹角为 60° 等。这类问题可转化为行程问题中的<strong>追及问题</strong>。</p>
+<p><strong>2. 数量关系</strong>：分针的速度是时针的 12 倍，二者的速度差为 <strong>5.5 度/分</strong>。通常按追及问题对待，也可以按差倍问题计算。</p>
+<p><strong>3. 解题思路和方法</strong>：两针重合、两针垂直、两针成一线、两针夹角为 60° 等"追及问题"可以直接利用公式计算。</p>
+<div class="example-box callout" id="example-box-5"><p class="callout-title">经典例题｜填空题 · 较易</p><p><strong>题目</strong>：一天的深夜12：00到中午12：00之间，钟面上的时针与分针有 ___ 次成直角．</p>
+<p><strong>解题过程</strong></p>
+<p>解：60÷(1- 1 12 ) =60 ÷ 11 12 = 720 11 (分钟) 一天的深夜12：00到中午12：00共12小时． 12小时=720分钟 720÷ 720 11 ×2=22(次)</p>
+<p><strong>答</strong>：钟面上时针与分针有22次成直角． 故答案为：22．</p>
+<p><strong>方法点拨</strong>：根据钟面上的知识知：在钟面上分针每分钟走1个小格，时针每分钟走5÷60= 1 12 个小格，可把时针和分针之间的距离看是60个小格，当分针追上时针时需要的时间，根据时间=路程÷速度差，可求出需要的时间，分针每追上时针一次，则有2次成直角，用总时间除以每次重合用的时间，再乘2就是可成直角的次数．据此解答．</p></div>
+<hr>
+<div class="pitfall callout" id="pitfall-5"><p class="callout-title">易错提醒</p><ol><li><strong>记住两个速度</strong>：分针 6°/分、时针 0.5°/分，速度差 5.5°/分；用 6 或 60 去除都是错的。</li><li><strong>角度差当追及路程</strong>：重合差 0°、垂直差 90° 或 270°、成一线差 180°，一种问法往往有多个答案。</li><li><strong>答案不止一个时刻</strong>：12 小时里两针重合 11 次，别只写第一个时刻就收笔。</li></ol></div>
+<h1 id="sec-6">考点 55　接送问题（第 191 页）</h1>
+<p><strong>1. 常见接送问题的特点</strong></p>
+<ol><li>送两批人，若这两批人行走速度一样，则两批人行走的时间相同，享受交通工具的时间也相同。</li><li>两批人速度不同，则行走时间不同；但无论先送哪批人，最终总时间都相同。</li><li><strong>最省时间的方法是所有人同时到达目的地。</strong></li><li>以接送两批人为例，这两批人所走的路程和，加上交通工具走的路程，一共是整数个全程。</li></ol>
+<p><strong>2. 四种常见题型</strong>（按校车速度、班级速度、班数是否变化划分）</p>
+<ol><li>车速不变，班速不变，班数 2（最常见）</li><li>车速不变，班速不变，班数多个</li><li>车速不变，班速变，班数 2 个</li><li>车速变，班速不变，班数 2 个</li></ol>
+<p><strong>3. 标准解法：画图 + 列 3 个式子</strong></p>
+<p>总时间 = 一个队伍坐车的时间 + 这个队伍步行的时间</p>
+<ol><li>班车走的总路程</li></ol>
+<p>一个队伍步行的时间 = 班车同时出发后回来接它的时间</p>
+<div class="example-box callout" id="example-box-6"><p class="callout-title">经典例题｜解答题 · 易</p><p><strong>题目</strong>：甲乙二人同时从A地去280千米外的B地，两人同时出发，甲先乘车到达某一地点后改为步行，车沿原路返回接乙，结果两人同时到达B地，已知两人步行速度都是5千米每小时，汽车的速度是每小时55千米．问甲下车的地点距离B地还有多少千米？</p>
+<p><strong>解题过程</strong></p>
+<p>解：</p>
+<p><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS0AAAAaCAYAAADi6wpPAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAANjSURBVHhe7Zu9buJAEMfNNZS0eYAUlChVuhR8iIKehh7F3AOkSpoUkQ6upqSkuZjrUvAAdBQx5BXyCCkS7+3HrLETY5vz+gR7/580gvEiJTvy/JmZNQ5L4e7uThoA4PgIgoDenS5/sweIlkEQLwDMsU/QIFoGQbxAWdzf37Obmxvy7GI4HLLpdEpeNhAtgyBeoCxmsxkbDAbk2UW322VPT0/kZQPRMgjiBcpiuVyyq6sr8uyiXq+zl5cX8rKBaBkE8QJlIZL6/PycPLuoVqvs7e2NvGwgWgZBvEBZiKQWyW0br6+v7OzsjLx8QLQMgngB00RP0Gq1mkxym1itVuzy8pK8fEC0DIJ4gTJpNBpsvV6TZwfz+Zz1+33y9kC6HQTv8tVJe7gLSXgYiBcoE3HK5nkeeXbw8PAgH+XQOrRfjXakVloCnYiwbBOnO8KS1mCwonZxccF6vR67vb1NXD91ywtECwaDHYXlJVO0AACgXD7oNQpdS+gXIVoAgCNBCdXYbTHHcbg12SZBtSBaABwxYkC977As7RDtJKHtBFyqWjHRildiMdGyLgj/kGjsEEcA8vK1NRSi1a5EROtTOknRQooVR8Zw41FZy609lNcBMEKgqw9l44VPC/YRrbRc3ipWaM+er5TKgWIZZrsg0bqmCwAUx23re2orE7r9faIWLGQnWkqc3zePsZySD5d6E1ddJNOKBvITRoxXW/KboePSBQCK4S9+yrx0x3Y9WJoITyQlWhW+5ybzA9U+StEmbXJ0S9MajXftDaqEw4i0hZPJRL1vIYbADI9UVMgctZTYTDjSHurTQy1ai40exNPn5YIYgEG0cvOhA0wxC49ruY95PDCBvxiH91SIVfdWZBjP9xUVrW2s0lIiJkVrS0ERv2v6EhyQir6h9Ldg4FP/3RpJH4CixGY8Hi81OKORzfeXmttJTRKjKtnJfGMdV+UY2sOC6HlgOG/Y/FIxhGgBk0RGEJVKxeq5sxDpZodrEN+z2KvYc/N6d/DgiEpBDI6FaD17P1RghGihtcnF8281JA3nDSLQOoYAFCUxD1XL9GFDktIWDnm20RGqJh7kUsLlhmVZrpOKrL/zH6x/HhqGJ7F5ROsI/v9UsJ4O1tMpaR0/4zFAOCjlJmYN4fvJgj4BADADY38AOz3AbKrIySQAAAAASUVORK5CYILoj4HkvJjnvZE=" alt="例题配图"></p>
+<p>5：55=1：11 280÷[(1+11)÷2+1] =280÷[12÷2+1] =280÷[6+1] =280÷7 =40(千米)</p>
+<p><strong>答</strong>：甲下车的地点距离B地还有40千米．</p>
+<p><strong>方法点拨</strong>：依据题意可得步行与乘车的速度比是5：55=1：11，即乘车的速度是人步行的11倍，也就是说相同时间下乘车行驶的距离是步行的11倍，由于甲乙同时到达因此两人步行的距离相同，把这个距离看做1份，据此可以假设甲在c处下车，随后汽车回到d处接到乙，由于两人的速度相同，那么ad的距离应该等于cb的距离，ac与dc距离和应该是ad距离的11倍，那么ac的2倍就相当于12份距离，ac就是6份距离，全长距离就应该是6+1=7份，依据除法意义即可解答．</p></div>
+<hr>
+<div class="pitfall callout" id="pitfall-6"><p class="callout-title">易错提醒</p><ol><li><strong>最省时是同时到达</strong>：最优方案的标志是所有人同时抵达终点，先按这个条件设各段。</li><li><strong>别忘工具要返回</strong>：车送完第一批还要回去接第二批，返回的路程与时间必须计入总量。</li><li><strong>画图列三条式子</strong>：队伍走路时间 = 车同时出发后回来接它的时间，不画图极易漏掉这条等量关系。</li></ol></div>
+<h1 id="sec-7">考点 51　流水行船（第 187 页）</h1>
+<p><strong>核心公式</strong></p>
+<div class="table-scroll"><table><thead><tr><th>关系式</th><th>表达式</th></tr></thead><tbody><tr><td>顺速</td><td>船速 + 水速</td></tr><tr><td>逆速</td><td>船速 - 水速</td></tr></tbody></table></div>
+<div class="keypoint callout" id="keypoint-2"><p class="callout-title">解题关键</p><p>因为顺流速度是船速与水速的和，逆流速度是船速与水速的差，所以将流水行船问题当作<strong>和差问题</strong>解答，解题时要以<strong>水流</strong>为线索。</p></div>
+<p><strong>解题规律</strong></p>
+<div class="table-scroll"><table><thead><tr><th>关系式</th><th>表达式</th></tr></thead><tbody><tr><td>船行速度</td><td>（顺流速度 + 逆流速度）÷ 2</td></tr><tr><td>流水速度</td><td>（顺流速度 - 逆流速度）÷ 2</td></tr><tr><td>路程</td><td>顺流速度 × 顺流航行所需时间</td></tr><tr><td>路程</td><td>逆流速度 × 逆流航行所需时间</td></tr></tbody></table></div>
+<div class="example-box callout" id="example-box-7"><p class="callout-title">经典例题｜解答题 · 中档</p><p><strong>题目</strong>：甲、乙两港相距240千米，一艘轮船逆水行完全程需要15小时，已知这段航程的水速是每小时4千米，这艘轮船在静水中的速度是每小时几千米？顺水行完全程要几小时？</p>
+<p><strong>解题过程</strong></p>
+<p>解：根据题意可得： 轮船逆水航行的速度是：240÷15=16(千米/时)， 那么静水速度是：16+4=20(千米/时)； 所以，顺水航行的速度是：20+4=24(千米/时)， 那么顺水航行的时间是：240÷24=10(小时)．</p>
+<p><strong>答</strong>：这艘轮船在静水中的速度是每小时24千米，顺水行完全程要用10小时．</p>
+<p><strong>方法点拨</strong>：根据题意，可以求出逆水航行的速度，由静水速度-水速=逆水航行速度，可以求出静水速度，再由静水速度+水速=顺水航行速度，再根据题意解答即可</p></div>
+<hr>
+<div class="pitfall callout" id="pitfall-7"><p class="callout-title">易错提醒</p><ol><li><strong>顺加逆减别记反</strong>：顺速 = 船速 + 水速，逆速 = 船速 − 水速；船速 =（顺 + 逆）÷ 2，水速 =（顺 − 逆）÷ 2。</li><li><strong>往返平均速度</strong>：平均速度 = 总路程 ÷ 总时间，直接取（顺速 + 逆速）÷ 2 一定是错的。</li><li><strong>漂物以水为线索</strong>：木桶、皮球随水漂，速度就是水速，路程要按水流经历的总时间算。</li></ol></div>
+<h1 id="sec-8">考点 52　火车过桥（第 188 页）</h1>
+<p><strong>1. 火车与桥</strong></p>
+<div class="table-scroll"><table><thead><tr><th>关系式</th><th>表达式</th></tr></thead><tbody><tr><td>过桥总路程</td><td>火车车长 + 桥长</td></tr><tr><td>车速</td><td>（火车车长 + 桥长）÷ 过桥时间</td></tr><tr><td>过桥时间</td><td>（火车车长 + 桥长）÷ 车速</td></tr><tr><td>桥长</td><td>车速 × 过桥时间 - 火车车长</td></tr></tbody></table></div>
+<p><strong>2. 火车与人</strong></p>
+<div class="table-scroll"><table><thead><tr><th>关系式</th><th>表达式</th></tr></thead><tbody><tr><td>相遇：路程和</td><td>火车车长</td></tr><tr><td>速度和</td><td>车速 + 人速</td></tr><tr><td>相遇时间</td><td>火车车长 ÷（车速 + 人速）</td></tr><tr><td>追及：路程差</td><td>火车车长</td></tr><tr><td>速度差</td><td>车速 - 人速</td></tr><tr><td>追及时间</td><td>火车车长 ÷（车速 - 人速）</td></tr></tbody></table></div>
+<p><strong>3. 火车与火车</strong></p>
+<div class="table-scroll"><table><thead><tr><th>关系式</th><th>表达式</th></tr></thead><tbody><tr><td>相遇：路程和</td><td>甲车长 + 乙车长</td></tr><tr><td>速度和</td><td>甲车速 + 乙车速</td></tr><tr><td>相遇时间</td><td>（甲车长 + 乙车长）÷（甲车速 + 乙车速）</td></tr><tr><td>追及：路程差</td><td>快车长 + 慢车长</td></tr><tr><td>速度差</td><td>快车速 - 慢车速</td></tr><tr><td>追及时间</td><td>（快车长 + 慢车长）÷（快车速 - 慢车速）</td></tr></tbody></table></div>
+<div class="example-box callout" id="example-box-8"><p class="callout-title">经典例题｜解答题 · 中档</p><p><strong>题目</strong>：一列火车通过一条长1140米的桥梁(车头上桥直至车尾离开桥)用了50秒，火车穿越长1980米的隧道用了80秒，问这列火车的车速和车身长？</p>
+<p><strong>解题过程</strong></p>
+<p>解：(1980-1140)÷(80-50)=840÷30=28(米/秒)； 28×50-1140=1400-1140=260(米)，</p>
+<p><strong>答</strong>：这列火车的车速是28米/秒，车身长260米．</p>
+<p><strong>方法点拨</strong>：根据题意知道，车身和车的速度不变，用(1980-1140)÷(80-50)就是速度，因此车身的长度即可求出．</p></div>
+<hr>
+<div class="pitfall callout" id="pitfall-8"><p class="callout-title">易错提醒</p><ol><li><strong>过桥路程含车长</strong>：过桥总路程 = 车长 + 桥长，只算桥长是这一考点最典型的错。</li><li><strong>错车与追及路程不同</strong>：相向错车路程和 = 两车长之和；同向追及要看清是超车还是追齐，路程差含车长。</li><li><strong>速度单位先统一</strong>：1 米/秒 = 3.6 千米/时，先统一单位再代入公式。</li></ol></div>
+<h1 id="sec-9">考点 56　上下坡问题（第 192 页）</h1>
+<p>上下坡问题即<strong>变速问题</strong>（注意：<strong>平均速度 = 总路程 ÷ 总时间</strong>）。</p>
+<p>常用方法是把一个往返当作一个整体来看：去时上坡路，回来就变下坡路；去时下坡路，回来就变上坡路，则上坡路与下坡路的<strong>路程相等</strong>，即都等于原来的路程。可以将这类题型看作工程、比……的问题来解决。</p>
+<div class="example-box callout" id="example-box-9"><p class="callout-title">经典例题｜填空题 · 较易</p><p><strong>题目</strong>：小明上坡速度为每小时3.6千米，下坡时每小时4.5千米，有一个斜坡，小明先上坡再原路返回共用1.8小时，这段斜坡全长 ___ 千米．</p>
+<p><strong>解题过程</strong></p>
+<p>解：1.8÷( 1 3.6 + 1 4.5 ) =1.8 ÷ 1 2 =3.6(千米)</p>
+<p><strong>答</strong>：这段斜坡全长3.6千米． 故答案为：3.6．</p>
+<p><strong>方法点拨</strong>：把这个斜坡的长度看作单位“1”，那么上坡就需要 1 3.6 小时，下坡就需要 1 4.5 小时，先求出上坡和下坡需要的时间和，也就是1.8小时占需要时间的分率，再依据分数除法意义即可解答．</p></div>
+<hr>
+<div class="pitfall callout" id="pitfall-9"><p class="callout-title">易错提醒</p><ol><li><strong>往返时上下坡互换</strong>：去时的上坡就是回来时的下坡，所以上坡路程 = 下坡路程 = 原路程。</li><li><strong>平均速度只有一种算法</strong>：平均速度 = 总路程 ÷ 总时间，把上下坡速度相加除以 2 是错的。</li><li><strong>先设路程再算时间</strong>：把单程设为单位 1 或两边速度的公倍数，时间才不会出现复杂分式。</li></ol></div>
+<h1 id="sec-10">应用题 1　比例行程</h1>
+<p>不一定非要求出具体速度和时间：<strong>抓住「谁一定」，剩下的两个量就能写成比</strong>，再用份数分配，很多行程题两三行就出答案。</p>
+<div class="table-scroll"><table><thead><tr><th>哪个量一定</th><th>另外两个量的关系</th></tr></thead><tbody><tr><td>时间一定</td><td>路程的比 ＝ 速度的比</td></tr><tr><td>速度一定</td><td>路程的比 ＝ 时间的比</td></tr><tr><td>路程一定</td><td>速度的比 ＝ 时间的<strong>反比</strong></td></tr><tr><td>相遇（同时出发）</td><td>路程和按速度比分配：甲路程 ＝ 全程 × <span class="math-inline">\(\displaystyle \frac{甲速份}{速度和份}\)</span></td></tr><tr><td>追及（同时出发）</td><td>路程差按速度比分配</td></tr></tbody></table></div>
+<div class="keypoint callout" id="keypoint-3"><p class="callout-title">反比关系最容易记错</p><p>同一段路，用时越多速度越慢：时间比是 a ∶ b，速度比就是 b ∶ a。看到「走完同一段路」立刻反应到反比。</p></div>
+<div class="example-box callout" id="example-box-10"><p class="callout-title">解答题·基础｜由速度比求全程</p><p><strong>题目</strong>：甲、乙两人速度比是 3 ∶ 2，同时从 A、B 两地相向而行，相遇时甲比乙多行 30 千米。求 A、B 两地相距多少千米。</p>
+<p><strong>解题过程</strong></p>
+<p>相遇时间相同 → 路程比 ＝ 速度比 ＝ 3 ∶ 2。</p>
+<p>甲比乙多 3 − 2 ＝ 1 份，1 份对应 30 千米。</p>
+<p>全程共 3 ＋ 2 ＝ 5 份，5 × 30 ＝ <strong>150（千米）</strong></p>
+<p><strong>方法点拨</strong>：先写比、再找「多出的份数对应多少量」，全程用份数一次算出，不必求各自路程。</p></div>
+<div class="example-box callout" id="example-box-11"><p class="callout-title">解答题·基础｜同段路的时间比与速度比</p><p><strong>题目</strong>：走完同一段路，甲、乙所用时间比是 5 ∶ 4。求甲、乙的速度比。</p>
+<p><strong>解题过程</strong></p>
+<p>路程一定 → 速度比是时间比的反比 ＝ <strong>4 ∶ 5</strong>。</p>
+<p><strong>验算</strong>：设这段路为 20 份，甲速 ＝ 20 ÷ 5 ＝ 4，乙速 ＝ 20 ÷ 4 ＝ 5，比确实是 4 ∶ 5。</p>
+<p><strong>方法点拨</strong>：「同一段路」是反比的信号词；验算时把路程设成两个时间份数的公倍数最方便。</p></div>
+<div class="example-box callout" id="example-box-12"><p class="callout-title">解答题·中等｜相遇时按比分配</p><p><strong>题目</strong>：两车速度比是 4 ∶ 3，同时从两地相向而行，相遇时两车共行 350 千米。两车各行多少千米？</p>
+<p><strong>解题过程</strong></p>
+<p>总份数 4 ＋ 3 ＝ 7 份，每份 350 ÷ 7 ＝ 50（千米）。</p>
+<p>快车 50 × 4 ＝ <strong>200（千米）</strong>；慢车 50 × 3 ＝ <strong>150（千米）</strong></p>
+<p><strong>验算</strong>：200 ＋ 150 ＝ 350 ✔</p>
+<p><strong>方法点拨</strong>：相遇问题里「路程和」是已知总量，直接按速度比做按比例分配（同考点 44 的方法）。</p></div>
+<div class="example-box callout" id="example-box-13"><p class="callout-title">解答题·较难｜往返平均速度（比例法）</p><p><strong>题目</strong>：甲地到乙地，去时每小时 60 千米，返回每小时 40 千米。求往返一次的平均速度。</p>
+<p><strong>解题过程</strong></p>
+<p>路程一定，时间比 ＝ 60 ∶ 40 的反比 ＝ 2 ∶ 3。</p>
+<p>把单程设为 120 千米（60 与 40 的公倍数）：</p>
+<p>去时 120 ÷ 60 ＝ 2 小时，回时 120 ÷ 40 ＝ 3 小时。</p>
+<p>平均速度 ＝ 总路程 ÷ 总时间 ＝ (120 × 2) ÷ (2 ＋ 3) ＝ <strong>48（千米/时）</strong></p>
+<p><strong>想一想</strong>：(60 ＋ 40) ÷ 2 ＝ 50 是错的，因为两段路花的时间不一样多。</p>
+<p><strong>方法点拨</strong>：平均速度只有一种算法——总路程 ÷ 总时间；设单程为速度的公倍数，全程都是整数。</p></div>
+<div class="pitfall callout" id="pitfall-10"><p class="callout-title">易错提醒</p><ol><li><strong>反比方向搞反</strong>：「时间比 5∶4」的速度比是 4∶5，不是 5∶4；先想清楚「用时多就是速度慢」。</li><li><strong>比的对象对应错</strong>：写比时把甲乙顺序统一到底，中途换顺序会把答案整个颠倒。</li><li><strong>平均速度取算术平均</strong>：平均速度 ＝ 总路程 ÷ 总时间，把两个速度相加除以 2 一定错（本题正确答案 48 而不是 50）。</li><li><strong>比的份数与实际量混用</strong>：「3 份」不等于 3 千米，必须先用已知的对应量求出每份是多少。</li></ol></div>
+</div>
+</article>
+
+</body>
+</html>

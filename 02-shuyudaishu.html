@@ -1,0 +1,1223 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>小升初数学考点合集 · 数与代数 · 数的运算</title>
+<style>
+/* ===========================================================================
+   _core.css —— 领域组件的共享结构样式（被 build.py 在每套主题之前加载）
+   ---------------------------------------------------------------------------
+   契约：本文件是「新增领域块」的唯一结构样式来源。所有规则只用 CSS 变量表达，
+   因此换主题时只需在主题文件的 :root 里改变量、或补领域组件选择器覆盖，无需重写
+   整块。经典排版（正文/标题/表格/图/公式/callout/定理族）仍由各主题自带；本文件
+   只补 multi-style 时代没有的调研组件：图表、KPI 卡、风险条款卡、内容盒、方案对比
+   卡、技术流程节点。
+
+   变量分层：
+   - 主题应定义的基础变量（--color-text / --color-muted / --color-accent /
+     --color-rule / --color-bg 等）本文件只「使用」，不定义。
+   - 领域组件专属变量（--chart-1..8 图表色板、--sem-pos/warn/neg 语义色、
+     --chart-height 画布高度）在此给出无障碍默认值；主题可在自己的 :root 覆盖。
+     因为主题在 core 之后加载，同为 :root 的覆盖会生效。
+   =========================================================================== */
+
+:root {
+  /* 分类图表色板：默认 Okabe-Ito 无障碍 8 色（色盲友好、灰度可分辨）。 */
+  --chart-1: #0072B2;
+  --chart-2: #E69F00;
+  --chart-3: #009E73;
+  --chart-4: #CC79A7;
+  --chart-5: #56B4E9;
+  --chart-6: #D55E00;
+  --chart-7: #F0E442;
+  --chart-8: #999999;
+  /* 语义色：正面/中性提示/负面（风险分级、KPI 涨跌都复用，去 emoji 靠颜色）。 */
+  --sem-pos:  #1f8a5b;
+  --sem-warn: #c98a1a;
+  --sem-neg:  #c0392b;
+  /* 图表画布默认高度（可被 --extra-css 或主题覆盖）。 */
+  --chart-height: 400px;
+  /* 外链色：[ID](url) 渲染为 <a class="ref">[ID]</a> 的统一配色，
+     主题可在自己的 :root 覆盖以贴合主题色。 */
+  --ref-color: #1a73e8;
+}
+
+/* 页眉日期是页眉署名行的子元素；多数主题只样式化 .doc-byline，这里给 .doc-date
+   一个跨主题的默认颜色（主题若自定义会覆盖它），使 class 契约完整。 */
+.doc-byline .doc-date { color: var(--color-muted); }
+
+/* --- 外链：[ID](url) → <a class="ref" href="url" rel="noopener" target="_blank">[ID]</a) -
+   build.py 给所有外链 markdown 链接打 .ref 并把显示文本包成 [ID]；这里只给结构样式：
+   用 --ref-color 上色、缩小字号、去下划线/底边（与各主题 a { border-bottom } 区分开）。
+   类选择器优先级高于元素选择器 a，故主题里的 a 规则不会盖掉它；主题可在 :root 覆盖
+   --ref-color 以贴合自身配色。 */
+.ref {
+  color: var(--ref-color);
+  text-decoration: none;
+  border-bottom: none;
+  font-size: .85em;
+  white-space: nowrap;
+}
+
+/* --- 表格自适应：宽表横向滚动，不撑破正文宽度（PC 与移动端一致） ---------- */
+/* build.py 把每张 <table> 包进 <div class="table-scroll">。窄表正常铺满 100%；
+   列多 / 长 token 使表格 min-content 超过正文宽度时，在此处横向滚动，正文整体
+   宽度与边距不被撑破。不强制 white-space:nowrap，让单元格文字优先换行自适应，
+   只在确有不可断内容时才滚动。 */
+.table-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  width: 100%;
+}
+.table-scroll > table { margin-top: 0; }
+.table-scroll > table > caption { caption-side: top; }
+
+/* --- 图表（ECharts 画布 + 标题；配色由 build.py 的 init 脚本注入） --------- */
+.chart-figure { margin: 1.8em 0; }
+.chart-title {
+  font-weight: 700; color: var(--color-text); font-size: .96rem;
+  margin: 0 0 .5em; text-align: center;
+}
+.chart-title .fignum { color: var(--color-accent); }
+.chart {
+  width: 100%; height: var(--chart-height); min-height: 240px;
+}
+
+/* --- KPI 卡片 / 网格 ------------------------------------------------------ */
+.kpi-grid {
+  display: grid; gap: .9rem; margin: 1.4em 0;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+}
+.kpi-card {
+  padding: 1rem 1.1rem; border-radius: 10px;
+  background: color-mix(in srgb, var(--color-accent) 5%, var(--color-bg));
+  border: 1px solid var(--color-rule);
+  border-top: 3px solid var(--color-accent);
+}
+.kpi-trend-up   { border-top-color: var(--sem-pos); }
+.kpi-trend-down { border-top-color: var(--sem-neg); }
+.kpi-value {
+  font-size: 1.7rem; font-weight: 700; line-height: 1.15;
+  color: var(--color-text); letter-spacing: -.01em;
+}
+.kpi-label { font-size: .82rem; color: var(--color-muted); margin-top: .25rem; }
+.kpi-delta {
+  display: inline-block; margin-top: .5rem; font-size: .8rem; font-weight: 600;
+  padding: .08em .5em; border-radius: 999px;
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+.kpi-delta.kpi-up   { color: var(--sem-pos); }
+.kpi-delta.kpi-down { color: var(--sem-neg); }
+.kpi-delta.kpi-flat { color: var(--color-muted); }
+.kpi-note { font-size: .85rem; color: var(--color-muted); margin-top: .5rem; }
+.kpi-note p { margin: .2em 0; }
+
+/* --- 风险条款卡（彩色左边框替代 emoji；等级 risk-high/medium/low） -------------------------------------- */
+.clause-card {
+  margin: 1.2em 0; padding: .9em 1.1em; border-radius: 0 8px 8px 0;
+  background: color-mix(in srgb, var(--color-rule) 22%, var(--color-bg));
+  border-left: 4px solid var(--color-muted);
+}
+.clause-card.risk-high   { border-left-color: var(--sem-neg); }
+.clause-card.risk-medium { border-left-color: var(--sem-warn); }
+.clause-card.risk-low    { border-left-color: var(--sem-pos); }
+.clause-head { margin: 0 0 .4em; font-weight: 700; }
+
+/* --- 内容盒：核心发现 / 研究方法 / 行动建议 / 局限 ------------------------ */
+.content-box {
+  margin: 1.4em 0; padding: 1em 1.2em; border-radius: 8px;
+  background: color-mix(in srgb, var(--color-accent) 4%, var(--color-bg));
+  border: 1px solid var(--color-rule); border-left: 4px solid var(--color-accent);
+}
+.content-box .box-title {
+  margin: 0 0 .5em; font-weight: 700; color: var(--color-accent);
+  font-size: .95rem; letter-spacing: .01em;
+}
+.content-box p:last-child, .content-box ul:last-child, .content-box ol:last-child { margin-bottom: 0; }
+.box-keyfindings { border-left-color: var(--color-accent); }
+.box-keyfindings .box-title { color: var(--color-accent); }
+.box-methodology { border-left-color: var(--color-muted); }
+.box-methodology .box-title { color: var(--color-muted); }
+.box-recommendations { border-left-color: var(--sem-pos); }
+.box-recommendations .box-title { color: var(--sem-pos); }
+.box-limitations { border-left-color: var(--sem-warn); }
+.box-limitations .box-title { color: var(--sem-warn); }
+
+/* --- 方案对比卡 ---------------------------------------------------------- */
+.method-grid {
+  display: grid; gap: 1rem; margin: 1.4em 0;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+}
+.method-card {
+  padding: 1rem 1.1rem; border: 1px solid var(--color-rule); border-radius: 10px;
+  background: var(--color-bg);
+}
+.method-title {
+  margin: 0 0 .6em; font-weight: 700; color: var(--color-accent);
+  padding-bottom: .35em; border-bottom: 1px solid var(--color-rule);
+}
+.method-pros, .method-cons { margin: .6em 0; }
+.proscons-title { margin: 0 0 .2em; font-weight: 700; font-size: .85rem; }
+.method-pros .proscons-title { color: var(--sem-pos); }
+.method-cons .proscons-title { color: var(--sem-neg); }
+.method-pros ul, .method-cons ul { margin: .2em 0 .2em 1.2em; }
+
+/* --- 技术流程（横向节点 + CSS 箭头，去 emoji） --------------------------- */
+.tech-flow {
+  display: flex; flex-wrap: wrap; align-items: stretch; gap: .4rem;
+  margin: 1.4em 0;
+}
+.tech-node {
+  flex: 1 1 150px; min-width: 130px; padding: .8em 1em;
+  border: 1px solid var(--color-rule); border-radius: 8px;
+  background: color-mix(in srgb, var(--color-accent) 5%, var(--color-bg));
+}
+.tech-node-title { margin: 0 0 .3em; font-weight: 700; color: var(--color-accent); }
+.tech-node p { margin: .2em 0; font-size: .9rem; }
+.tech-arrow {
+  align-self: center; flex: 0 0 auto; width: 0; height: 0;
+  border-top: 7px solid transparent; border-bottom: 7px solid transparent;
+  border-left: 11px solid var(--color-muted);
+}
+
+@media (max-width: 640px) {
+  .tech-flow { flex-direction: column; }
+  .tech-arrow {
+    align-self: center; border-left: 7px solid transparent;
+    border-right: 7px solid transparent; border-top: 11px solid var(--color-muted);
+    border-bottom: 0;
+  }
+}
+
+@media print {
+  .chart { break-inside: avoid; }
+  .kpi-card, .clause-card, .method-card, .content-box, .tech-node { break-inside: avoid; }
+  .table-scroll { overflow: visible; }   /* PDF 不滚动：表格原样排出，由分页处理 */
+}
+
+
+/* ===========================================================================
+   quanta.css —— 科学主题 · 现代科普杂志（Quanta / Nautilus 气质）
+   ---------------------------------------------------------------------------
+   设计语言：纯白版面上「几何无衬线标题 + 衬线正文」的经典科学杂志混排；
+   鸢尾紫主色，紫→青短渐变作为全篇唯一装饰母题（标题区顶带、章节下划线、
+   摘要左缘）；圆角软卡片、明快而不闹的八色图表板。理性、好奇、有生气——
+   科技趋势、前沿研究、科普长文的首选。
+
+   自包含主题：在 _core.css 之后加载，完整覆盖全部领域组件，
+   与 build.py 的 class 契约（reference/render/markup.md）完全一致。
+   =========================================================================== */
+
+:root {
+  --font-body: "Charter", "Iowan Old Style", Georgia, "Noto Serif CJK SC", "Source Han Serif SC", "Songti SC", serif;
+  --font-head: "Avenir Next", "Avenir", Futura, "Trebuchet MS", -apple-system, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  --font-mono: "SFMono-Regular", Menlo, Consolas, "Noto Sans Mono CJK SC", monospace;
+
+  --color-text: #1b1e27;
+  --color-muted: #676e80;
+  --color-accent: #4b3fd6;            /* 鸢尾紫 */
+  --color-accent-soft: #f1f0fd;
+  --color-spark: #0aa4b4;             /* 渐变终点：数据青 */
+  --color-rule: #e5e7ef;
+  --color-bg: #ffffff;
+
+  --measure: 55rem;
+  --base-size: 17px;
+  --leading: 1.72;
+
+  /* 图表色板：鸢尾紫锚定的明快科学色，灰度可分辨 */
+  --chart-1: #4b3fd6;
+  --chart-2: #0aa4b4;
+  --chart-3: #f5a524;
+  --chart-4: #ee5b6a;
+  --chart-5: #2fa34f;
+  --chart-6: #9755c9;
+  --chart-7: #5e6b85;
+  --chart-8: #b3b8c6;
+
+  --sem-pos: #1d8a48;
+  --sem-warn: #cf8409;
+  --sem-neg: #d63d54;
+  --ref-color: #4b3fd6;
+  --chart-height: 390px;
+
+  --grad: linear-gradient(90deg, var(--color-accent) 0%, var(--color-spark) 100%);
+}
+
+html { background: #f2f3f7; }
+body {
+  margin: 0;
+  color: var(--color-text);
+  background: var(--color-bg);
+  font: var(--base-size)/var(--leading) var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+.report {
+  max-width: var(--measure);
+  margin: 0 auto;
+  padding: 4rem 3rem 6rem;
+  background: var(--color-bg);
+  box-shadow: 0 2px 30px rgba(30, 30, 60, 0.07);
+}
+
+/* --- 标题区：渐变顶带 + 几何大题 + 衬线斜体副题 ----------------------------- */
+.doc-header {
+  margin-bottom: 2.8rem;
+  padding-bottom: 1.8rem;
+  border-bottom: 1px solid var(--color-rule);
+}
+.doc-header::before {
+  content: "";
+  display: block;
+  width: 76px;
+  height: 7px;
+  border-radius: 4px;
+  background: var(--grad);
+  margin-bottom: 1.7rem;
+}
+.doc-title {
+  font-family: var(--font-head);
+  font-size: clamp(2.2rem, 5.2vw, 3.1rem);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.022em;
+  margin: 0 0 0.7rem;
+  color: var(--color-text);
+}
+.doc-subtitle {
+  font-size: 1.28rem;
+  font-style: italic;
+  color: var(--color-muted);
+  line-height: 1.45;
+  margin: 0 0 1.2rem;
+  max-width: 42rem;
+}
+.doc-byline {
+  font-family: var(--font-head);
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.13em;
+  color: var(--color-muted);
+  margin: 1.2rem 0 0;
+}
+.doc-author { color: var(--color-accent); }
+.doc-byline .doc-date { color: var(--color-muted); }
+
+/* --- 摘要：导语——大号衬线 + 渐变左缘 ---------------------------------------- */
+.abstract {
+  margin: 0 0 3rem;
+  padding: 0.4rem 0 0.4rem 1.6rem;
+  border-left: 4px solid transparent;
+  border-image: linear-gradient(180deg, var(--color-accent), var(--color-spark)) 1;
+}
+.abstract-title {
+  font-family: var(--font-head);
+  font-size: 0.74rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  color: var(--color-accent);
+  margin: 0 0 0.7rem;
+}
+.abstract p {
+  font-size: 1.12rem;
+  line-height: 1.62;
+  color: #3c4152;
+  margin: 0 0 0.7rem;
+}
+.abstract p:last-child { margin-bottom: 0; }
+
+/* --- 章节标题：几何无衬线 + 渐变短下划线 --------------------------------------- */
+.doc-body h1, .doc-body h2, .doc-body h3, .doc-body h4 {
+  font-family: var(--font-head);
+  font-weight: 800;
+  line-height: 1.22;
+  letter-spacing: -0.012em;
+  color: var(--color-text);
+  margin: 2.5em 0 0.7em;
+}
+.doc-body h1 { font-size: 1.65rem; }
+.doc-body h1::after {
+  content: "";
+  display: block;
+  width: 42px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--grad);
+  margin-top: 0.4em;
+}
+.doc-body h2 { font-size: 1.3rem; }
+.doc-body h3 { font-size: 1.1rem; }
+.doc-body h4 {
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--color-muted);
+}
+.secnum { color: var(--color-accent); margin-right: 0.5em; font-variant-numeric: tabular-nums; }
+
+/* --- 正文 ------------------------------------------------------------------------ */
+.doc-body p { margin: 0 0 1.1rem; }
+ul, ol { margin: 0.65em 0 1.2em 1.45em; padding: 0; }
+li { margin: 0.4em 0; }
+li::marker { color: var(--color-accent); }
+
+a {
+  color: var(--color-accent);
+  text-decoration: none;
+  border-bottom: 1px solid rgba(75, 63, 214, 0.3);
+}
+a:hover { border-bottom-color: var(--color-accent); }
+a.xref { font-family: var(--font-head); font-size: 0.94em; font-weight: 700; border-bottom: none; }
+a.ref { border-bottom: none; }
+.xref-broken { color: var(--sem-neg); font-weight: 700; background: #fdedee; padding: 0 0.25em; }
+
+/* --- callout：软圆角雾面卡 ---------------------------------------------------------- */
+.callout {
+  margin: 1.7em 0;
+  padding: 1.15em 1.4em;
+  background: #f6f7fa;
+  border-radius: 12px;
+  border: 1px solid var(--color-rule);
+}
+.callout-title {
+  font-family: var(--font-head);
+  font-weight: 800;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  margin: 0 0 0.55em;
+  color: var(--color-muted);
+}
+.callout p:last-child, .callout ul:last-child, .callout ol:last-child { margin-bottom: 0; }
+.note    { background: var(--color-accent-soft); border-color: #ddd9f8; }
+.note .callout-title { color: var(--color-accent); }
+.info    { background: #ecf8fa; border-color: #cfeef2; }
+.info .callout-title { color: #0a7f8c; }
+.tip, .takeaway { background: #edf8f0; border-color: #d3ecdb; }
+.tip .callout-title, .takeaway .callout-title { color: var(--sem-pos); }
+.warning { background: #fdf1ec; border-color: #f6d9cd; }
+.warning .callout-title { color: #c4570f; }
+.summary { background: #f6f7fa; }
+.summary .callout-title { color: var(--color-accent); }
+
+/* --- 定理族：定义卡 ------------------------------------------------------------------- */
+.theorem-block {
+  margin: 1.7em 0;
+  padding: 1.1em 1.4em;
+  background: var(--color-accent-soft);
+  border: 1px solid #ddd9f8;
+  border-radius: 12px;
+}
+.thm-title { margin: 0 0 0.4em; }
+.thm-head {
+  font-family: var(--font-head);
+  font-weight: 800;
+  font-size: 0.88em;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--color-accent);
+}
+.proof { margin: 1.2em 0; color: var(--color-muted); }
+.proof-title { display: inline; font-style: italic; font-weight: 700; margin-right: 0.4em; }
+.proof-title + * { display: inline; }
+.qed { float: right; color: var(--color-muted); }
+
+/* --- 图 ----------------------------------------------------------------------------------- */
+.figure { margin: 2.2em 0; text-align: center; }
+.figure img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 12px;
+  box-shadow: 0 4px 20px rgba(30, 30, 60, 0.1);
+}
+figcaption {
+  font-family: var(--font-head);
+  font-size: 0.82rem;
+  color: var(--color-muted);
+  margin-top: 0.9em;
+}
+figcaption p { display: inline; margin: 0; }
+.fignum { font-weight: 800; color: var(--color-accent); margin-right: 0.3em; }
+
+/* --- 表格 ------------------------------------------------------------------------------------ */
+table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 1.9em 0;
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+caption {
+  caption-side: top;
+  text-align: left;
+  font-family: var(--font-head);
+  font-size: 0.82rem;
+  color: var(--color-muted);
+  margin-bottom: 0.6em;
+}
+.tabnum { font-weight: 800; color: var(--color-accent); }
+th, td { padding: 0.62em 0.95em; text-align: left; border-bottom: 1px solid var(--color-rule); }
+thead th {
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+  font-family: var(--font-head);
+  font-weight: 800;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  border-bottom: 2px solid #ddd9f8;
+}
+thead th:first-child { border-radius: 8px 0 0 0; }
+thead th:last-child { border-radius: 0 8px 0 0; }
+tbody tr:hover { background: #f8f8fd; }
+
+/* --- 公式 -------------------------------------------------------------------------------------- */
+.math-block { margin: 1.5em 0; text-align: center; position: relative; overflow-x: auto; }
+.eqnum { position: absolute; right: 0; top: 50%; transform: translateY(-50%); color: var(--color-muted); }
+
+/* --- 代码与引用 ---------------------------------------------------------------------------------- */
+pre.code {
+  font-family: var(--font-mono);
+  font-size: 0.84rem;
+  line-height: 1.55;
+  background: #1e2130;
+  color: #e5e9f4;
+  padding: 1.1em 1.3em;
+  border-radius: 12px;
+  overflow-x: auto;
+}
+code {
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+  background: #eff0f6;
+  padding: 0.12em 0.4em;
+  border-radius: 5px;
+}
+pre.code code { background: none; padding: 0; }
+blockquote {
+  margin: 2.2em 0;
+  padding: 0 1.5em;
+  border: none;
+  text-align: center;
+  font-size: 1.3rem;
+  line-height: 1.5;
+  font-style: italic;
+  color: var(--color-accent);
+}
+blockquote p { margin: 0 0 0.5em; }
+hr { border: none; margin: 3em auto; width: 76px; height: 4px; border-radius: 2px; background: var(--grad); opacity: 0.55; }
+
+/* --- 图表 ------------------------------------------------------------------------------------------ */
+.chart-figure { margin: 2.1em 0; }
+.chart-title {
+  font-family: var(--font-head);
+  font-weight: 800;
+  font-size: 0.92rem;
+  color: var(--color-text);
+  margin: 0 0 0.7em;
+  text-align: center;
+}
+.chart-title .fignum { color: var(--color-accent); margin-right: 0.3em; }
+.chart { width: 100%; height: var(--chart-height); min-height: 240px; }
+
+/* --- KPI 卡片 ---------------------------------------------------------------------------------------- */
+.kpi-grid {
+  display: grid;
+  gap: 1rem;
+  margin: 1.8em 0;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+}
+.kpi-card {
+  padding: 1.15rem 1.25rem 1.05rem;
+  background: #fbfbfe;
+  border: 1px solid var(--color-rule);
+  border-radius: 14px;
+  border-top: 4px solid var(--color-accent);
+  box-shadow: 0 2px 10px rgba(30, 30, 60, 0.05);
+}
+.kpi-trend-up   { border-top-color: var(--sem-pos); }
+.kpi-trend-down { border-top-color: var(--sem-neg); }
+.kpi-trend-flat { border-top-color: var(--color-muted); }
+.kpi-value {
+  font-family: var(--font-head);
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  color: var(--color-text);
+  font-variant-numeric: tabular-nums;
+}
+.kpi-label {
+  font-family: var(--font-head);
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.11em;
+  color: var(--color-muted);
+  margin-top: 0.4rem;
+}
+.kpi-delta {
+  display: inline-block;
+  margin-top: 0.55rem;
+  font-family: var(--font-head);
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 0.14em 0.65em;
+  border-radius: 999px;
+  font-variant-numeric: tabular-nums;
+  background: #eef0f4;
+}
+.kpi-delta.kpi-up   { color: var(--sem-pos); background: #e2f4e8; }
+.kpi-delta.kpi-down { color: var(--sem-neg); background: #fbe8ea; }
+.kpi-delta.kpi-flat { color: var(--color-muted); }
+.kpi-note { font-size: 0.84rem; color: var(--color-muted); margin-top: 0.5rem; }
+.kpi-note p { margin: 0.2em 0; }
+
+/* --- 风险条款卡 ---------------------------------------------------------------------------------------- */
+.clause-card {
+  margin: 1.5em 0;
+  padding: 1.05em 1.35em;
+  background: #f8f9fb;
+  border: 1px solid var(--color-rule);
+  border-left: 4px solid var(--color-muted);
+  border-radius: 0 12px 12px 0;
+}
+.clause-card.risk-high   { border-left-color: var(--sem-neg); background: #fdf3f4; }
+.clause-card.risk-medium { border-left-color: var(--sem-warn); background: #fdf7ea; }
+.clause-card.risk-low    { border-left-color: var(--sem-pos); background: #f0f9f3; }
+.clause-card p:last-child { margin-bottom: 0; }
+.clause-head { margin: 0 0 0.5em; font-family: var(--font-head); font-weight: 800; }
+
+/* --- 内容盒 --------------------------------------------------------------------------------------------- */
+.content-box {
+  margin: 1.8em 0;
+  padding: 1.2rem 1.45rem;
+  background: #fbfbfe;
+  border: 1px solid var(--color-rule);
+  border-radius: 14px;
+  position: relative;
+  overflow: hidden;
+}
+.content-box::before {                /* 左缘渐变细带 */
+  content: "";
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 5px;
+  background: linear-gradient(180deg, var(--color-accent), var(--color-spark));
+}
+.content-box .box-title {
+  margin: 0 0 0.6em;
+  font-family: var(--font-head);
+  font-weight: 800;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  color: var(--color-accent);
+}
+.content-box p:last-child, .content-box ul:last-child, .content-box ol:last-child { margin-bottom: 0; }
+.box-keyfindings::before     { background: linear-gradient(180deg, var(--color-accent), var(--color-spark)); }
+.box-methodology::before     { background: var(--color-muted); }
+.box-methodology .box-title  { color: var(--color-muted); }
+.box-recommendations::before { background: var(--sem-pos); }
+.box-recommendations .box-title { color: var(--sem-pos); }
+.box-limitations::before     { background: var(--sem-warn); }
+.box-limitations .box-title  { color: var(--sem-warn); }
+
+/* --- 方案对比卡 -------------------------------------------------------------------------------------------- */
+.method-grid {
+  display: grid;
+  gap: 1.1rem;
+  margin: 1.8em 0;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+}
+.method-card {
+  padding: 1.2rem 1.35rem;
+  background: #fff;
+  border: 1px solid var(--color-rule);
+  border-radius: 14px;
+  box-shadow: 0 2px 10px rgba(30, 30, 60, 0.05);
+}
+.method-title {
+  margin: 0 0 0.7em;
+  font-family: var(--font-head);
+  font-weight: 800;
+  font-size: 1.02rem;
+  color: var(--color-text);
+  padding-bottom: 0.5em;
+  border-bottom: 2px solid transparent;
+  border-image: var(--grad) 1;
+  border-image-slice: 0 0 1 0;
+}
+.method-pros, .method-cons { margin: 0.7em 0; }
+.proscons-title {
+  margin: 0 0 0.3em;
+  font-family: var(--font-head);
+  font-weight: 800;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.13em;
+}
+.method-pros .proscons-title { color: var(--sem-pos); }
+.method-cons .proscons-title { color: var(--sem-neg); }
+.method-pros ul, .method-cons ul { margin: 0.2em 0 0.2em 1.25em; }
+
+/* --- 技术流程 ------------------------------------------------------------------------------------------------ */
+.tech-flow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 0.6rem;
+  margin: 1.8em 0;
+}
+.tech-node {
+  flex: 1 1 150px;
+  min-width: 130px;
+  padding: 0.9em 1.1em;
+  background: linear-gradient(160deg, #fff 0%, var(--color-accent-soft) 100%);
+  border: 1px solid #ddd9f8;
+  border-radius: 12px;
+}
+.tech-node-title {
+  margin: 0 0 0.35em;
+  font-family: var(--font-head);
+  font-weight: 800;
+  font-size: 0.88rem;
+  color: var(--color-accent);
+}
+.tech-node p { margin: 0.2em 0; font-size: 0.86rem; color: var(--color-muted); }
+.tech-arrow {
+  align-self: center;
+  flex: 0 0 auto;
+  width: 0; height: 0;
+  border-top: 7px solid transparent;
+  border-bottom: 7px solid transparent;
+  border-left: 11px solid var(--color-accent);
+}
+
+/* --- 响应式 ----------------------------------------------------------------------------------------------------- */
+@media (max-width: 640px) {
+  .report { padding: 2.4rem 1.2rem 3.5rem; }
+  .doc-title { font-size: 2rem; }
+  .abstract p { font-size: 1.04rem; }
+  .kpi-grid { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
+  .method-grid { grid-template-columns: 1fr; }
+  .tech-flow { flex-direction: column; }
+  .tech-arrow {
+    align-self: center;
+    border-left: 7px solid transparent;
+    border-right: 7px solid transparent;
+    border-top: 11px solid var(--color-accent);
+    border-bottom: 0;
+  }
+}
+
+/* --- 打印 --------------------------------------------------------------------------------------------------------- */
+@media print {
+  html, body { background: #fff; }
+  .report { padding: 0; max-width: none; box-shadow: none; }
+  .doc-body h1, .doc-body h2, .doc-body h3 { break-after: avoid; }
+  .kpi-card, .clause-card, .method-card, .content-box, .tech-node, .figure img { break-inside: avoid; }
+  .chart { break-inside: avoid; }
+  .figure img, .kpi-card, .method-card { box-shadow: none; }
+  pre.code { background: #f4f4f4; color: #222; border: 1px solid var(--color-rule); }
+  a { color: var(--color-text); border-bottom: none; }
+}
+
+
+/* ===========================================================================
+   _polish.css —— 通用打磨层（非主题；下划线开头，不进入 --list-styles）
+   ---------------------------------------------------------------------------
+   由 build.py 在每次渲染时自动加载，级联固定为：
+       _core.css → 主题 → 本文件 → 可选 --extra-css
+   职责：跨主题一致的细节修正，不改变任何主题的气质。只做五类事：
+   数字排版（等宽对齐）、外链观感、嵌套列表间距、宽表滚动与图片兜底、
+   打印分页与可达性。全部规则变量驱动 / 低特异性，任何主题都可安全叠加；
+   主题如需不同行为，用更高特异性选择器或 --extra-css 覆盖即可。
+   =========================================================================== */
+
+/* --- 1. 数字排版：表格与 KPI 的数字一律等宽对齐 --------------------------- */
+td, th { font-variant-numeric: tabular-nums lining-nums; }
+.kpi-value, .kpi-delta, .eqnum, .secnum { font-variant-numeric: tabular-nums lining-nums; }
+
+/* --- 2. 外链：上标化处理，弱化对行文的打断 ----------------------------- */
+.ref {
+  /* font-size: 0.78em;
+  vertical-align: 0.28em;
+  line-height: 0; */
+  padding: 0 0.08em;
+}
+
+/* --- 3. 嵌套列表：子列表收紧上下间距（引擎支持嵌套后各主题的统一默认） ------ */
+li > ul, li > ol { margin: 0.25em 0 0.35em 1.25em; }
+
+/* --- 4. 图片与画布的兜底约束、宽表滚动条观感 -------------------------------- */
+img { max-width: 100%; height: auto; }
+.chart > canvas, .chart > div { max-width: 100%; }
+.table-scroll { scrollbar-width: thin; }
+.table-scroll::-webkit-scrollbar { height: 8px; }
+.table-scroll::-webkit-scrollbar-thumb {
+  background: var(--color-rule, #ccc);
+  border-radius: 4px;
+}
+
+/* --- 5. 可达性：键盘焦点可见 -------------------------------------------------- */
+a:focus-visible {
+  outline: 2px solid var(--color-accent, #06c);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+/* --- 6. 打印与 PDF：孤行/寡行、标题吸附、页边距、跨页表头 ---------------------- */
+@media print {
+  @page { margin: 18mm 16mm; }
+  p, li { orphans: 3; widows: 3; }
+  .doc-body h1, .doc-body h2, .doc-body h3, .doc-body h4 { break-after: avoid; }
+  .chart-figure, .figure, .math-block, .theorem-block,
+  .kpi-grid, .method-grid, .tech-flow { break-inside: avoid; }
+  .doc-header { break-after: avoid; }
+  thead { display: table-header-group; }   /* 跨页表格重复表头 */
+  .ref { color: inherit; }                 /* 打印时外链不抢焦点 */
+}
+
+
+/** 柔和字体 + 三色语义块 + 配图紧凑（叠加层，不改主题底色） **/
+@import url('https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.7.0/style.css');
+
+:root {
+  --font-body: "LXGW WenKai", "LXGW WenKai GB", "霞鹜文楷", "Kaiti SC", "KaiTi",
+               "Source Han Serif SC", "Noto Serif CJK SC", "Songti SC", "SimSun", serif;
+  --font-head: "LXGW WenKai", "LXGW WenKai GB", "霞鹜文楷", "Kaiti SC", "KaiTi",
+               "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+body { letter-spacing: 0.01em; }
+h1, h2, h3, h4 { letter-spacing: 0.02em; }
+
+/* 琥珀：解题关键与口诀 */
+.keypoint.callout { background:#fff6e2; border:1px solid #f0d9a6; border-left:7px solid #f5a524;
+                    border-radius:10px; padding:1.05em 1.3em; }
+.keypoint .callout-title { color:#9a5c00; text-transform:none; letter-spacing:.06em; font-size:.92rem; }
+.keypoint strong { color:#8a5200; }
+
+/* 青绿：经典例题 */
+.example-box.callout { background:#e9f6f8; border:1px solid #bfe0e6; border-left:7px solid #0aa4b4;
+                       border-radius:14px; padding:1.3em 1.5em; }
+.example-box .callout-title { color:#08646f; text-transform:none; letter-spacing:.06em; font-size:.98rem; }
+.example-box h3, .example-box h4 { display:none; }
+.callout table { background:#ffffff; }
+
+/* 红：易错提醒 */
+.pitfall.callout { background:#fdeef0; border:1px solid #f4c9cf; border-left:7px solid #ee5b6a;
+                   border-radius:10px; padding:1.05em 1.3em; }
+.pitfall .callout-title { color:#a3242f; text-transform:none; letter-spacing:.06em; font-size:.92rem; }
+.pitfall strong { color:#8f1f29; }
+
+/* 配图：按原始尺寸显示，同组并排 */
+.example-box img, .callout img, p img {
+  width: auto !important; height: auto !important;
+  max-width: 170px; max-height: 110px;
+  display: inline-block; vertical-align: middle;
+  margin: 2px 4px; padding: 2px 3px;
+  background:#fff; border:1px solid #dfe3ee; border-radius:6px;
+}
+p:has(> img) { display:flex; flex-wrap:wrap; align-items:center; gap:4px 12px; margin:.55em 0; }
+p:has(> img) > span, p:has(> img) > strong { flex:0 0 auto; }
+p:has(> img:only-child) img { max-width:300px; max-height:170px; }
+
+
+/* ===== 数学公式排版：与正文同号，仅保证分式为上下结构 ===== */
+.math-inline,
+.math-inline mjx-container,
+mjx-container { font-size: 1em !important; }
+.math-inline mjx-mfrac { font-size: 1em !important; }
+.math-inline mjx-msup, .math-inline mjx-msub { font-size: 0.75em !important; }
+.math-block mjx-container { font-size: 1.08em !important; }
+.math-inline { line-height: 1.75; }
+
+</style>
+<script>window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]]},svg:{fontCache:"global"}};</script><script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js" async></script>
+</head>
+<body>
+<article class="report">
+<header class="doc-header">
+<h1 class="doc-title">小升初数学考点合集 · 数与代数 · 数的运算</h1>
+</header>
+
+<div class="doc-body">
+<blockquote><p>本册出自《奥数考点手册与经典例题》按大纲排序版，可单独打开复习或打印。 本册共 7 个模块：数与运算 5　四则运算的法则与运算律；数与运算 6　速算与巧算（五大技巧）；数与运算 7　错中求解；数与运算 8　繁分数运算；数与运算 9　等差数列与等比数列；数与运算 10　裂项相消与换元法；数与运算 11　定义新运算。</p></blockquote>
+<blockquote><p>大纲：数与代数·数的运算 ①—⑦</p></blockquote>
+<h1 id="sec-1">数与运算 5　四则运算的法则与运算律</h1>
+<h2 id="sec-2">一、四则运算的意义与相互关系</h2>
+<div class="table-scroll"><table><thead><tr><th>运算</th><th>意义</th><th>各部分关系</th></tr></thead><tbody><tr><td>加法</td><td>把两个数合并成一个数的运算</td><td>加数 + 加数 = 和；和-一个加数 = 另一个加数</td></tr><tr><td>减法</td><td>已知两个数的和与其中一个加数，求另一个加数</td><td>被减数-减数 = 差；被减数 = 差 + 减数</td></tr><tr><td>乘法</td><td>求几个相同加数的和的简便运算</td><td>因数 × 因数 = 积；积 ÷ 一个因数 = 另一个因数</td></tr><tr><td>除法</td><td>已知两个因数的积与其中一个因数，求另一个因数</td><td>被除数 ÷ 除数 = 商；商 × 除数 = 被除数</td></tr></tbody></table></div>
+<p><strong>核心关系</strong>：减法是加法的逆运算，除法是乘法的逆运算——所以可以"用加法验算减法""用乘法验算除法"。</p>
+<div class="keypoint callout" id="keypoint-1"><p class="callout-title">0 与 1 的运算特性</p><p><span class="math-inline">\(a + 0 = a\)</span> <span class="math-inline">\(a - 0 = a\)</span> <span class="math-inline">\(a \times 0 = 0\)</span> <span class="math-inline">\(0 \div a = 0(a \ne 0)\)</span> <span class="math-inline">\(a \times 1 = a\)</span> <span class="math-inline">\(a \div 1 = a\)</span> <span class="math-inline">\(\displaystyle 1 \div a = \frac{1}{a}(a \ne 0)\)</span> <strong>0 不能作除数</strong>：因为找不到一个数与 0 相乘得非零的被除数。</p></div>
+<h2 id="sec-3">二、计算法则</h2>
+<p><strong>整数</strong></p>
+<div class="table-scroll"><table><thead><tr><th>运算</th><th>法则要点</th></tr></thead><tbody><tr><td>加、减法</td><td>相同数位对齐，从个位算起；加法"满十进一"，减法"哪位不够减，从前一位退一当十"</td></tr><tr><td>乘法</td><td>用一位数去乘多位数的每一位，哪一位上的数去乘，积的末位就和那一位对齐；满几十就向前一位进几</td></tr><tr><td>除法</td><td>从被除数高位除起，除到哪一位商就写在那一位上面；每次余数必须比除数小</td></tr></tbody></table></div>
+<p><strong>小数</strong></p>
+<ul><li>加减法：小数点对齐（本质是相同数位对齐），得数的小数点与上面对齐，末尾的 0 一般去掉。</li><li>乘法：先按整数乘法算出积，再看两个因数中一共有几位小数，就从积的右边起数出几位点小数点；位数不够用 0 补足（0.25 × 0.4 = 0.100 = 0.1）。</li><li>除法：除数是整数时按整数除法算，商的小数点与被除数对齐；除数是小数时，先把除数的小数点右移变成整数，被除数的小数点右移相同位数（不够补 0）——即<strong>商不变性质</strong>的应用。</li></ul>
+<p><strong>分数</strong></p>
+<div class="table-scroll"><table><thead><tr><th>运算</th><th>法则</th></tr></thead><tbody><tr><td>加、减法</td><td>同分母分母不变分子相加减；异分母先通分；结果约成最简分数</td></tr><tr><td>乘法</td><td>分子相乘作分子、分母相乘作分母；能约分先约分再乘</td></tr><tr><td>除法</td><td>除以一个不为 0 的数等于乘它的倒数：a ÷ b = a × <span class="math-inline">\(\displaystyle \frac{1}{b}\)</span>（b ≠ 0）</td></tr></tbody></table></div>
+<h2 id="sec-4">三、混合运算顺序与去括号</h2>
+<p>① 同级运算（只有加减或只有乘除）：从左到右依次计算。 ② 含两级运算：先算乘除，后算加减。 ③ 有括号：先小括号，再中括号，最后括号外。</p>
+<div class="table-scroll"><table><thead><tr><th>式子</th><th>成立</th><th>口诀</th></tr></thead><tbody><tr><td>a -（b + c）</td><td><span class="math-inline">\(= a - b - c\)</span></td><td>括号前是"-"，去括号变号</td></tr><tr><td>a -（b - c）</td><td><span class="math-inline">\(= a - b + c\)</span></td><td>同上</td></tr><tr><td><span class="math-inline">\(a \div (b \times c)\)</span></td><td><span class="math-inline">\(= a \div b \div c\)</span></td><td>括号前是" ÷ "，去括号变号</td></tr><tr><td><span class="math-inline">\(a \div (b \div c)\)</span></td><td><span class="math-inline">\(= a \div b \times c\)</span></td><td>同上</td></tr><tr><td>a + （b - c）</td><td><span class="math-inline">\(= a + b - c\)</span></td><td>括号前是" + "或" × "，不变号</td></tr></tbody></table></div>
+<h2 id="sec-5">四、运算定律与运算性质</h2>
+<div class="table-scroll"><table><thead><tr><th>名称</th><th>字母表示</th><th>简便作用</th></tr></thead><tbody><tr><td>加法交换律</td><td><span class="math-inline">\(a + b = b + a\)</span></td><td>交换位置凑整十整百</td></tr><tr><td>加法结合律</td><td><span class="math-inline">\((a + b) + c = a + (b + c)\)</span></td><td>分组凑整</td></tr><tr><td>乘法交换律</td><td><span class="math-inline">\(a \times b = b \times a\)</span></td><td>便于凑整</td></tr><tr><td>乘法结合律</td><td><span class="math-inline">\((a \times b) \times c = a \times (b \times c)\)</span></td><td>凑 25 × 4、125 × 8</td></tr><tr><td>乘法分配律</td><td><span class="math-inline">\((a + b) \times c = a \times c + b \times c\)</span></td><td>逆用 a × c + b × c = (a + b) × c；(a - b) × c = a × c - b × c</td></tr><tr><td>减法的性质</td><td><span class="math-inline">\(a - b - c = a -(b + c)\)</span></td><td>连减变"减去两个数的和"</td></tr><tr><td>除法的性质</td><td><span class="math-inline">\(a \div b \div c = a \div (b \times c)\)</span></td><td>连除变"除以两个数的积"</td></tr><tr><td>商不变性质</td><td><span class="math-inline">\(a \div b = (a \times n) \div (b \times n) = (a \div n) \div (b \div n)(n \ne 0)\)</span></td><td>小数除法转化为整数除法</td></tr></tbody></table></div>
+<div class="keypoint callout" id="keypoint-2"><p class="callout-title">必须分清的三句话</p><p>1.<strong>只有加法和乘法有交换律、结合律</strong>；减法和除法没有（5 - 3 ≠ 3 - 5）。 2.<strong>分配律是"乘法对加法（减法）"的分配，不能套到除法上</strong>：12 ÷ （3 + 1） ≠ 12 ÷ 3 + 12 ÷ 1。</p>
+<ol><li>但 (a + b) ÷ c = a ÷ c + b ÷ c 成立，因为除以 c 就是乘 <span class="math-inline">\(\displaystyle \frac{1}{c}\)</span>，属于乘法分配律。</li></ol></div>
+<div class="example-box callout" id="example-box-1"><p class="callout-title">计算题·中等｜简便计算（凑整与拆数）</p><p><strong>题目</strong>：（1）25 × 3.2 × 1.25　（2）4.6 × 99 + 4.6　（3）12.5 × 0.25 × 32</p>
+<p><strong>解题过程</strong></p>
+<p>（1）把 3.2 拆成 0.4 × 8，让 25 与 0.4、1.25 与 8 分别凑整： (25 × 0.4) × (8 × 1.25) = 10 × 10 =<strong>100</strong></p>
+<p>（2）把单独的 4.6 看成 4.6 × 1，逆用乘法分配律： 4.6 × (99 + 1) = 4.6 × 100 =<strong>460</strong></p>
+<p>（3）看到 12.5 想 8，看到 0.25 想 4，而 32 = 8 × 4： (12.5 × 8) × (0.25 × 4) = 100 × 1 =<strong>100</strong></p>
+<p><strong>方法点拨</strong>：凑整、拆数、提取公因数——先观察数据特征再选定律。</p></div>
+<div class="example-box callout" id="example-box-2"><p class="callout-title">计算题·中等｜运算顺序与两种解法</p><p><strong>题目</strong>：（1）360 ÷ [(12 + 6) × 5]　（2）125 × 88</p>
+<p><strong>解题过程</strong></p>
+<p>（1）先小括号、再中括号、最后括号外：360 ÷ [18 × 5] = 360 ÷ 90 =<strong>4</strong></p>
+<p>（2）解一（拆成和，用分配律）：125 × (80 + 8) = 10000 + 1000 =<strong>11000</strong> 解二（拆成积，用结合律）：125 × 8 × 11 = 1000 × 11 =<strong>11000</strong></p>
+<p><strong>方法点拨</strong>：同一道题可以拆"和"也可以拆"积"，两条路径结果必须一致，可互相当验算。</p></div>
+<div class="example-box callout" id="example-box-3"><p class="callout-title">计算题·中等｜分数中的分组与顺序</p><p><strong>题目</strong>：（1）<span class="math-inline">\(\displaystyle \frac{5}{6}\)</span> - <span class="math-inline">\(\displaystyle \frac{3}{8}\)</span> + <span class="math-inline">\(\displaystyle \frac{1}{6}\)</span> - <span class="math-inline">\(\displaystyle \frac{1}{8}\)</span>　（2）<span class="math-inline">\(\displaystyle \frac{2}{3}\)</span> + <span class="math-inline">\(\displaystyle \frac{1}{4}\)</span> × <span class="math-inline">\(\displaystyle \frac{4}{5}\)</span></p>
+<p><strong>解题过程</strong></p>
+<p>（1）同分母凑到一起，减号后面两项都要减：(<span class="math-inline">\(\displaystyle \frac{5}{6}\)</span> + <span class="math-inline">\(\displaystyle \frac{1}{6}\)</span>) - (<span class="math-inline">\(\displaystyle \frac{3}{8}\)</span> + <span class="math-inline">\(\displaystyle \frac{1}{8}\)</span>) = 1 - <span class="math-inline">\(\displaystyle \frac{1}{2}\)</span> =<strong><span class="math-inline">\(\displaystyle \frac{1}{2}\)</span></strong></p>
+<p>（2）先乘后加，乘法先约分：<span class="math-inline">\(\displaystyle \frac{1}{4}\)</span> × <span class="math-inline">\(\displaystyle \frac{4}{5}\)</span> = <span class="math-inline">\(\displaystyle \frac{1}{5}\)</span>；<span class="math-inline">\(\displaystyle \frac{2}{3}\)</span> + <span class="math-inline">\(\displaystyle \frac{1}{5}\)</span> = <span class="math-inline">\(\displaystyle \frac{10}{15}\)</span> + <span class="math-inline">\(\displaystyle \frac{3}{15}\)</span> =<strong><span class="math-inline">\(\displaystyle \frac{13}{15}\)</span></strong></p>
+<p><strong>方法点拨</strong>：带着符号搬家；先算乘除，再算加减。</p></div>
+<div class="example-box callout" id="example-box-4"><p class="callout-title">纠错题·易错｜同级运算的顺序</p><p><strong>题目</strong>：125 × 8 ÷ 125 × 8，很多同学算成 1，错在哪里？</p>
+<p><strong>解题过程</strong></p>
+<p>正确：同级运算从左到右依次算 —— 1000 ÷ 125 × 8 = 8 × 8 =<strong>64</strong>。</p>
+<p>错因：把后半段 125 × 8 当成一个整体先算，等于凭空加了括号。<strong>除法没有结合律</strong>，不能"先算后面的"。</p></div>
+<div class="example-box callout" id="example-box-5"><p class="callout-title">应用题·基础｜分配律解决实际问题</p><p><strong>题目</strong>：一本故事书每本 26 元，买 99 本一共要多少元？</p>
+<p><strong>解题过程</strong></p>
+<p>99 接近 100，拆成 100 - 1：99 × 26 = (100 - 1) × 26 = 2600 - 26 =<strong>2574（元）</strong></p>
+<p><strong>方法点拨</strong>：接近整百的数先拆成"整百±零头"，再用分配律。</p></div>
+<h2 id="sec-6">方法总结：简便计算四步法</h2>
+<p><strong>看 → 想 → 算 → 查</strong>：观察数的特点（有没有 25、125、0.25、99、101、接近整百的数）→ 选定律（凑整／拆数／提取公因数）→ 按顺序计算，能约分先约分 → 用估算或逆运算检验。</p>
+<div class="table-scroll"><table><thead><tr><th>技巧</th><th>做法</th><th>典型例子</th></tr></thead><tbody><tr><td>凑整</td><td>凑成整十、整百、整千</td><td><span class="math-inline">\(25 \times 4 = 100；125 \times 8 = 1000；0.25 \times 4 = 1\)</span></td></tr><tr><td>拆数</td><td>拆成两数之和、差或积</td><td><span class="math-inline">\(99 = 100 - 1；32 = 8 \times 4；3.2 = 0.4 \times 8\)</span></td></tr><tr><td>提取</td><td>逆用分配律提出公共因数</td><td>a × c + b × c = (a + b) × c；单个数看作 × 1</td></tr></tbody></table></div>
+<div class="pitfall callout" id="pitfall-1"><p class="callout-title">易错提醒</p><p>1.<strong>除法没有分配律</strong>：12 ÷ （3 + 1） ≠ 12 ÷ 3 + 12 ÷ 1；但 (12 + 8) ÷ 4 = 12 ÷ 4 + 8 ÷ 4 成立。</p>
+<ol><li>减法、除法没有交换律和结合律：5 - 3 ≠ 3 - 5；a ÷ b ≠ b ÷ a。</li></ol>
+<p>3.<strong>同级运算必须从左到右</strong>：125 × 8 ÷ 125 × 8 = 64，不是 1。</p>
+<ol><li>括号前是"-"或" ÷ "，去括号要变号：a -（b - c） = a - b + c。</li><li>小数乘法先点小数点再化简，位数不够要补 0：0.25 × 0.4 = 0.100 = 0.1。</li><li>0 不能作除数；除数、分母都不为 0。</li><li>分数结果要约成最简分数，假分数按题目要求化带分数。</li></ol></div>
+<h2 id="sec-7">举一反三（附答案）</h2>
+<ol><li>0.25 × 3.6 × 4<strong>答</strong>：(0.25 × 4) × 3.6 =<strong>3.6</strong>。</li><li>101 × 56 - 56<strong>答</strong>：(101 - 1) × 56 =<strong>5600</strong>。</li><li>3.5 × 9.9<strong>答</strong>：3.5 × (10 - 0.1) = 35 - 0.35 =<strong>34.65</strong>。</li><li>(<span class="math-inline">\(\displaystyle \frac{7}{8}\)</span> + <span class="math-inline">\(\displaystyle \frac{5}{6}\)</span>) × 24<strong>答</strong>：21 + 20 =<strong>41</strong>。</li><li>12.6 ÷ 0.25 ÷ 4<strong>答</strong>：12.6 ÷ (0.25 × 4) =<strong>12.6</strong>。</li><li><span class="math-inline">\(\displaystyle \frac{4}{5}\)</span> ÷ （<span class="math-inline">\(\displaystyle \frac{1}{2}\)</span> + <span class="math-inline">\(\displaystyle \frac{1}{3}\)</span>）<strong>答</strong>：<span class="math-inline">\(\displaystyle \frac{4}{5}\)</span> ÷ <span class="math-inline">\(\displaystyle \frac{5}{6}\)</span> =<strong><span class="math-inline">\(\displaystyle \frac{24}{25}\)</span></strong>。</li><li>判断 a ÷ （b + c） = a ÷ b + a ÷ c<strong>答</strong>： × ，反例 12 ÷ (3 + 1) = 3，而 12 ÷ 3 + 12 ÷ 1 = 16。</li></ol>
+<hr>
+<h1 id="sec-8">数与运算 6　速算与巧算（五大技巧）</h1>
+<div class="keypoint callout" id="keypoint-3"><p class="callout-title">总纲：凑、拆、转</p><p>速算巧算的本质都是<strong>转化</strong>——把不方便的变成方便的（凑整）、把杂乱的变成有规律的（分组）、把陌生的变成熟悉的（公式）、把顺着的变成倒着的（倒算）、把精确的变成大概的（估值）。</p></div>
+<h2 id="sec-9">技巧一　借一还一</h2>
+<p>核心：<strong>借了要还，结果不变</strong>。三种形态：① 凑整借还（995 先按 1000 算，再多还 5）；② 拆项借还（99 = 100 - 1，0.98 = 1 - 0.02）；③ 借一个 1、还一个 1。</p>
+<p>常用结论：<strong>1 + 2 + 4 + … + 2ⁿ = 2ⁿ⁺¹ - 1</strong>；分数版<strong><span class="math-inline">\(\displaystyle \frac{1}{2}\)</span> + <span class="math-inline">\(\displaystyle \frac{1}{4}\)</span> + … + <span class="math-inline">\(\displaystyle \frac{1}{2}\)</span>ⁿ = 1 - <span class="math-inline">\(\displaystyle \frac{1}{2}\)</span>ⁿ</strong>（见本模块末尾"分数裂项与夹逼"）。</p>
+<div class="example-box callout" id="example-box-6"><p class="callout-title">计算题·中等｜借 1 法（标志性）</p><p><strong>题目</strong>：1 + 2 + 4 + 8 + 16 + 32 + 64 + 128 + 256 + 512</p>
+<p><strong>解题过程</strong></p>
+<p>先借一个 1（把 1 加到最前面），和便能逐级"滚动"成整幂：1 + 1 = 2，2 + 2 = 4，4 + 4 = 8……直到 512 + 512 = 1024。</p>
+<p>原式 = 1024 - 1 =<strong>1023</strong></p>
+<p><strong>方法点拨</strong>：只要"后一个数是前一个数的 2 倍"，都能用借 1 法，比逐项相加快得多。</p></div>
+<div class="example-box callout" id="example-box-7"><p class="callout-title">计算题·中等｜多个接近 1 的数相加</p><p><strong>题目</strong>：0.9 + 0.99 + 0.999 + 0.9999</p>
+<p><strong>解题过程</strong></p>
+<p>每个数写成"1 减去一个零头"： (1 - 0.1) + (1 - 0.01) + (1 - 0.001) + (1 - 0.0001) = 4 - 0.1111 =<strong>3.8889</strong></p>
+<p><strong>方法点拨</strong>："借"来的 1 一个不少，最后统一减掉；减掉的零头要位数对齐相加。</p></div>
+<div class="example-box callout" id="example-box-8"><p class="callout-title">计算题·中等｜接近整千的连加</p><p><strong>题目</strong>：995 + 996 + 997 + 998 + 999</p>
+<p><strong>解题过程</strong></p>
+<p>五个数都接近 1000，先都按 1000 算，再把多算的还回去： 1000 × 5 - (5 + 4 + 3 + 2 + 1) = 5000 - 15 =<strong>4985</strong></p>
+<p>也可取中间数：997 × 5 = 4985，两种思路本质相同。</p>
+<p><strong>方法点拨</strong>：先看"离最近的整数差多少"，差几就还几。</p></div>
+<h2 id="sec-10">技巧二　灵活分组</h2>
+<p><strong>分组四看</strong>：</p>
+<div class="table-scroll"><table><thead><tr><th>看什么</th><th>怎么分</th><th>典型</th></tr></thead><tbody><tr><td>看尾数能否凑整</td><td>凑十、凑百、凑 1</td><td><span class="math-inline">\(2 \times 5、25 \times 4、125 \times 8、0.25 \times 4\)</span></td></tr><tr><td>看首尾是否等和</td><td>首尾配对（高斯配对）</td><td>1 + 100、2 + 99、3 + 98……</td></tr><tr><td>看符号是否交替</td><td>两两一组，化加减为同一动作</td><td>100 - 99、98 - 97……</td></tr><tr><td>看分母是否相邻</td><td>裂项，让中间项相消</td><td>1/[n(n + 1)] = <span class="math-inline">\(\displaystyle \frac{1}{n}\)</span> - 1/(n + 1)，详见数与运算 10</td></tr></tbody></table></div>
+<div class="example-box callout" id="example-box-9"><p class="callout-title">计算题·基础｜高斯配对（标志性）</p><p><strong>题目</strong>：1 + 2 + 3 + … + 99 + 100</p>
+<p><strong>解题过程</strong></p>
+<p>首尾配对：1 + 100 = 101，2 + 99 = 101……共 100 ÷ 2 = 50 对。 原式 = (1 + 100) × 100 ÷ 2 =<strong>5050</strong></p>
+<p><strong>方法点拨</strong>：项数是偶数时首尾正好配完；项数是奇数时中间会剩一个"半对"，别忘加上。</p></div>
+<div class="example-box callout" id="example-box-10"><p class="callout-title">计算题·中等｜符号交替两两分组（标志性）</p><p><strong>题目</strong>：100 - 99 + 98 - 97 + … + 4 - 3 + 2 - 1</p>
+<p><strong>解题过程</strong></p>
+<p>按"两个一组"：(100 - 99) + (98 - 97) + … + (2 - 1)，每组都等于 1。 1 到 100 共 100 个数，可分 100 ÷ 2 = 50 组，原式 = 1 × 50 =<strong>50</strong></p>
+<p><strong>方法点拨</strong>：关键不是硬算，而是看出"每组差都是 1"。</p></div>
+<div class="example-box callout" id="example-box-11"><p class="callout-title">计算题·基础｜乘法凑整配对</p><p><strong>题目</strong>：2 × 3 × 5 × 7</p>
+<p><strong>解题过程</strong></p>
+<p>乘法可任意交换、结合，把能凑整的抱成团：(2 × 5) × (3 × 7) = 10 × 21 =<strong>210</strong></p></div>
+<div class="example-box callout" id="example-box-12"><p class="callout-title">计算题·中等｜借整再还（整数版）</p><p><strong>题目</strong>：9 + 99 + 999 + 9999</p>
+<p><strong>解题过程</strong></p>
+<p>(10 - 1) + (100 - 1) + (1000 - 1) + (10000 - 1) = 11110 - 4 =<strong>11106</strong></p></div>
+<h2 id="sec-11">技巧三　巧用公式</h2>
+<p>以下公式要熟到"见形知式"：</p>
+<div class="table-scroll"><table><thead><tr><th>名称</th><th>公式</th><th>标志性用法</th></tr></thead><tbody><tr><td>等差数列求和</td><td>（首项 + 末项） × 项数 ÷ 2</td><td><span class="math-inline">\(1 + 2 + \ldots + 100 = 5050\)</span></td></tr><tr><td>求项数</td><td>（末项-首项） ÷ 公差 + 1</td><td>3、6、9…99 共 33 项</td></tr><tr><td>平方差</td><td><span class="math-inline">\(a^{2} - b^{2} = (a + b) \times (a - b)\)</span></td><td><span class="math-inline">\(101 \times 99 = 100^{2}-1 = 9999\)</span></td></tr><tr><td>完全平方</td><td><span class="math-inline">\((a\pm b)^{2} = a^{2} \pm 2ab + b^{2}\)</span></td><td><span class="math-inline">\(101^{2} = 10000 + 200 + 1\)</span></td></tr><tr><td>首同尾合十</td><td>十位相同、个位和为 10：十位 × (十位 + 1) 再接个位乘积</td><td><span class="math-inline">\(43 \times 47 = 2021\)</span></td></tr><tr><td>尾数 5 的平方</td><td>(a5)² = a × (a + 1) 后接 25</td><td><span class="math-inline">\(35^{2} = 1225\)</span></td></tr><tr><td>乘 11</td><td>两头一拉，中间相加（满十进一）</td><td><span class="math-inline">\(23 \times 11 = 253\)</span></td></tr><tr><td>平方和</td><td><span class="math-inline">\(1^{2} + 2^{2} + \ldots + n^{2} = n(n + 1)(2n + 1) \div 6\)</span></td><td><span class="math-inline">\(1^{2} + \ldots + 10^{2} = 385\)</span></td></tr><tr><td>等比求和</td><td><span class="math-inline">\(1 + 2 + 4 + \ldots + 2^{n} = 2^{n+1} - 1\)</span></td><td><span class="math-inline">\(1 + 2 + \ldots + 512 = 1023\)</span></td></tr></tbody></table></div>
+<div class="example-box callout" id="example-box-13"><p class="callout-title">计算题·中等｜首同尾合十（标志性）</p><p><strong>题目</strong>：43 × 47</p>
+<p><strong>解题过程</strong></p>
+<p>十位相同（都是 4），个位之和为 10（3 + 7）： 前两位 4 × （4 + 1） = 20；后两位 3 × 7 = 21 →<strong>2021</strong></p>
+<p>同理 63 × 67 → 6 × 7 与 3 × 7 →<strong>4221</strong>。</p>
+<p><strong>方法点拨</strong>：后两位不足两位要补 0，如 41 × 49：4 × 5 = 20，1 × 9 = 09 →<strong>2009</strong>。</p></div>
+<div class="example-box callout" id="example-box-14"><p class="callout-title">计算题·基础｜尾数 5 的平方</p><p><strong>题目</strong>：<span class="math-inline">\(35^{2}\)</span>、<span class="math-inline">\(65^{2}\)</span>、<span class="math-inline">\(85^{2}\)</span></p>
+<p><strong>解题过程</strong></p>
+<p>前数 × （前数 + 1），后接 25：3 × 4 = 12 →<strong>1225</strong>；6 × 7 = 42 →<strong>4225</strong>；8 × 9 = 72 →<strong>7225</strong></p></div>
+<div class="example-box callout" id="example-box-15"><p class="callout-title">计算题·中等｜平方差（标志性）</p><p><strong>题目</strong>：101 × 99</p>
+<p><strong>解题过程</strong></p>
+<p>凑成"和差"形式：(100 + 1) × (100 - 1) = <span class="math-inline">\(100^{2}\)</span> - <span class="math-inline">\(1^{2}\)</span> = 10000 - 1 =<strong>9999</strong></p>
+<p><strong>方法点拨</strong>：凡是"两数关于某个整十整百对称"（98 × 102、999 × 1001），都走平方差。</p></div>
+<div class="example-box callout" id="example-box-16"><p class="callout-title">计算题·中等｜平方和公式</p><p><strong>题目</strong>：<span class="math-inline">\(1^{2}\)</span> + <span class="math-inline">\(2^{2}\)</span> + <span class="math-inline">\(3^{2}\)</span> + … + <span class="math-inline">\(10^{2}\)</span></p>
+<p><strong>解题过程</strong></p>
+<p>套公式（n = 10）：10 × 11 × 21 ÷ 6 = 2310 ÷ 6 =<strong>385</strong></p>
+<p><strong>方法点拨</strong>：先算 10 × 11 × 21 再除以 6，能约分就约分，别硬乘。</p></div>
+<div class="example-box callout" id="example-box-17"><p class="callout-title">计算题·基础｜乘 11 口诀</p><p><strong>题目</strong>：23 × 11；78 × 11</p>
+<p><strong>解题过程</strong></p>
+<p>"两头一拉，中间相加"：2 和 3 拉开，中间放 2 + 3 = 5 →<strong>253</strong>； 中间相加满十要进位：7 (7 + 8 = 15) 8 →<strong>858</strong>。</p></div>
+<h2 id="sec-12">技巧四　倒算（逆推）</h2>
+<p>核心：<strong>由果推因，运算相反，顺序倒行</strong>。加↔减、乘↔除；"用去一半多 2 元"还原成"先加 2 再乘 2"；原来最后做的运算，倒推时最先做。<strong>算完必须正着验算一遍</strong>。</p>
+<div class="example-box callout" id="example-box-18"><p class="callout-title">解答题·中等｜四步逆推（标志性）</p><p><strong>题目</strong>：一个数加上 8，再乘 8，再减去 8，再除以 8，结果还是 8。这个数是多少？</p>
+<p><strong>解题过程</strong></p>
+<p>从结果 8 倒着走，每步用相反运算： <span class="math-inline">\(8 ←( \div 8) 64 ←( + 8) 72 ←( \div 8) 9 ←(-8)\)</span><strong>1</strong></p>
+<p>所以这个数是<strong>1</strong>。</p>
+<p>验算：(1 + 8) × 8 = 72，72 - 8 = 64，64 ÷ 8 = 8 ✔</p>
+<p><strong>方法点拨</strong>：难点不在计算，而在"别把顺序弄反"——最后一步先还原。</p></div>
+<div class="example-box callout" id="example-box-19"><p class="callout-title">应用题·中等｜"一半多几"逆推（标志性）</p><p><strong>题目</strong>：小明买书用去所带钱的一半多 2 元，买文具又用去剩下钱的一半多 1 元，最后剩 5 元。他原来带了多少元？</p>
+<p><strong>解题过程</strong></p>
+<p>买文具前：(5 + 1) × 2 = 12（元）； 原来的钱：(12 + 2) × 2 =<strong>28（元）</strong>。</p>
+<p>验算：28 ÷ 2 - 2 = 12，12 ÷ 2 - 1 = 5 ✔</p>
+<p><strong>方法点拨</strong>："用去一半多 2 元"反过来是"剩下的加 2 再乘 2"，先加后乘，顺序不能错。</p></div>
+<div class="example-box callout" id="example-box-20"><p class="callout-title">应用题·中等｜倍数关系先还原</p><p><strong>题目</strong>：把一个数的小数点向右移动一位，所得的数比原数大 31.5，原数是多少？</p>
+<p><strong>解题过程</strong></p>
+<p>右移一位后新数是原数的 10 倍，比原数多 9 倍：31.5 ÷ （10 - 1） =<strong>3.5</strong>。 （也可设原数为 x：10x - x = 31.5）</p>
+<p><strong>方法点拨</strong>：倒算要先还原"倍数关系"，再还原"差"。</p></div>
+<h2 id="sec-13">技巧五　估值</h2>
+<div class="table-scroll"><table><thead><tr><th>方法</th><th>做法</th><th>适用场合</th></tr></thead><tbody><tr><td>四舍五入凑整</td><td>把因数看成整十、整百再算</td><td>快速判断结果的量级</td></tr><tr><td>进一法</td><td>有余数就多算一份</td><td>坐车、装物、租船（"至少需要"）</td></tr><tr><td>去尾法</td><td>不够一份就舍去</td><td>买东西、做衣服（"最多能做"）</td></tr><tr><td>夹逼（范围法）</td><td>把每项放大（或缩小）到同一个数，卡出上下限</td><td>判断整数部分、判断大小</td></tr><tr><td>中间数法</td><td>取中间值 × 个数</td><td>近似等差数列的连加</td></tr></tbody></table></div>
+<div class="example-box callout" id="example-box-21"><p class="callout-title">解答题·中等｜估算并说明偏差（标志性）</p><p><strong>题目</strong>：估算 39.8 × 4.1，并说明估大了还是估小了。</p>
+<p><strong>解题过程</strong></p>
+<p>39.8 看作 40，4.1 看作 4 → 40 × 4 =<strong>160</strong>；精确值 163.18。 因为 4.1 被看小了（少了 0.1），所以估得<strong>偏小</strong>。</p>
+<p><strong>方法点拨</strong>：估算要能说清"为什么偏大或偏小"，这才是真会估。</p></div>
+<div class="example-box callout" id="example-box-22"><p class="callout-title">比较题·中等｜对称相乘，中间最大（标志性）</p><p><strong>题目</strong>：不计算，比较 999 × 1001 与 1000 × 1000 的大小。</p>
+<p><strong>解题过程</strong></p>
+<p>两数关于 1000 对称，用平方差：999 × 1001 = <span class="math-inline">\(1000^{2}\)</span> - <span class="math-inline">\(1^{2}\)</span> = 1000000 - 1 &lt; <span class="math-inline">\(1000^{2}\)</span>。 所以<strong>999 × 1001 小于 1000 × 1000</strong>。</p>
+<p><strong>方法点拨</strong>："对称相乘，中间最大"——和一定时，两数越接近积越大。</p></div>
+<div class="example-box callout" id="example-box-23"><p class="callout-title">比较题·基础｜乘小于 1 的数</p><p><strong>题目</strong>：不计算，比较 3.5 × 0.98 与 3.5 的大小。</p>
+<p><strong>解题过程</strong></p>
+<p>一个正数乘小于 1 的数，积变小：0.98 &lt; 1 →<strong>3.5 × 0.98 &lt; 3.5</strong>（精确值 3.43）。</p>
+<p>同理：乘大于 1 的数积变大；除以小于 1 的数商变大。</p></div>
+<div class="example-box callout" id="example-box-24"><p class="callout-title">应用题·基础｜进一法与去尾法</p><p><strong>题目</strong>：（1）每辆车限乘 45 人，200 人至少需要几辆车？（2）50 元买单价 12 元的笔记本，最多能买几本？</p>
+<p><strong>解题过程</strong></p>
+<p>（1）200 ÷ 45 = 4.44…，4 辆只坐 180 人还剩 20 人 → 用<strong>进一法：5 辆</strong>。 （2）50 ÷ 12 = 4.16…，钱不够买 5 本 → 用<strong>去尾法：最多 4 本</strong>。</p>
+<p><strong>方法点拨</strong>：看问的是"至少"还是"最多"，别弄反。</p></div>
+<h2 id="sec-14">技巧选择速查表</h2>
+<div class="table-scroll"><table><thead><tr><th>题目的"长相"</th><th>首选技巧</th></tr></thead><tbody><tr><td>出现 98、99、998、0.98、9、0.9…</td><td>借一还一（拆成整数减零头）</td></tr><tr><td>后一个数是前一个数的 2 倍（连加）</td><td>借一还一（<span class="math-inline">\(2^{n+1}\)</span>-1）</td></tr><tr><td>一加一减交替出现</td><td>灵活分组（两两一组）</td></tr><tr><td>首尾之和相等、连续自然数相加</td><td>巧用公式（等差数列求和）</td></tr><tr><td>分母是相邻两数之积</td><td>灵活分组（裂项相消，见数与运算 10）</td></tr><tr><td>两数关于整十整百对称（101 × 99、98 × 102）</td><td>巧用公式（平方差）</td></tr><tr><td>十位相同、个位和为 10（43 × 47）</td><td>巧用公式（首同尾合十）</td></tr><tr><td>尾数是 5 的平方</td><td>巧用公式（a5 平方）</td></tr><tr><td>问"原来有多少""经过几步得到几"</td><td>倒算（逆推）</td></tr><tr><td>问"够不够""至少/最多""约是多少""整数部分"</td><td>估值（进一法/去尾法/夹逼）</td></tr></tbody></table></div>
+<div class="pitfall callout" id="pitfall-2"><p class="callout-title">易错提醒</p><p>1.<strong>巧算的前提是算理清楚</strong>：先想"为什么可以这样变"（依据哪条运算律），再动手。</p>
+<ol><li>拿不准时用估值估量级、用倒算验答案，两道保险都不吃亏。</li><li>首同尾合十的后两位<strong>不足两位要补 0</strong>（41 × 49 = 2009，不是 209）。</li><li>进一法与去尾法要看问题问的是"至少"还是"最多"。</li></ol></div>
+<h2 id="sec-15">综合练习（附答案）</h2>
+<ol><li>1 + 3 + 5 + … + 99<strong>答</strong>：共 50 项，(1 + 99) × 50 ÷ 2 =<strong>2500</strong>（即 <span class="math-inline">\(50^{2}\)</span>）。</li><li>65 × 65<strong>答</strong>：6 × 7 = 42 后接 25 →<strong>4225</strong>。</li><li>一个数乘 3，再减 6，再除以 2，得 12，这个数是多少？<strong>答</strong>：12 × 2 = 24，24 + 6 = 30，30 ÷ 3 =<strong>10</strong>。</li><li>不计算比较 4.9 × 5.1 与 25<strong>答</strong>：<span class="math-inline">\(5^{2}\)</span> - 0.<span class="math-inline">\(1^{2}\)</span> =<strong>24.99 &lt; 25</strong>。</li><li>2700 ÷ 25<strong>答</strong>：商不变， × 4 ÷ 4 → 10800 ÷ 100 =<strong>108</strong>。</li><li>98 × 102<strong>答</strong>：<span class="math-inline">\(100^{2}\)</span> - <span class="math-inline">\(2^{2}\)</span> =<strong>9996</strong>。</li></ol>
+<h2 id="sec-16">补：分数裂项与夹逼（公式已从源文件的公式对象中恢复）</h2>
+<div class="keypoint callout" id="keypoint-4"><p class="callout-title">分数版借一还一结论</p><p><span class="math-inline">\(\displaystyle \frac{1}{2}\)</span> + <span class="math-inline">\(\displaystyle \frac{1}{4}\)</span> + <span class="math-inline">\(\displaystyle \frac{1}{8}\)</span> + … + <span class="math-inline">\(\displaystyle \frac{1}{2}\)</span>ⁿ = 1 - <span class="math-inline">\(\displaystyle \frac{1}{2}\)</span>ⁿ　（与整数版 1 + 2 + 4 + … + 2ⁿ = 2ⁿ⁺¹ - 1 是一对"照镜子"的结论）</p>
+<p>裂项基本功：<strong>1/[n(n + 1)] = <span class="math-inline">\(\displaystyle \frac{1}{n}\)</span> - 1/(n + 1)</strong></p></div>
+<div class="example-box callout" id="example-box-25"><p class="callout-title">计算题·标志性｜分数借一还一</p><p><strong>题目</strong>：<span class="math-inline">\(\displaystyle \frac{1}{2}\)</span> + <span class="math-inline">\(\displaystyle \frac{1}{4}\)</span> + <span class="math-inline">\(\displaystyle \frac{1}{8}\)</span> + <span class="math-inline">\(\displaystyle \frac{1}{16}\)</span> + <span class="math-inline">\(\displaystyle \frac{1}{32}\)</span></p>
+<p><strong>解题过程</strong></p>
+<p>借一个 <span class="math-inline">\(\displaystyle \frac{1}{32}\)</span> 加到最后，再还掉： <span class="math-inline">\(\displaystyle \frac{1}{32}\)</span> + <span class="math-inline">\(\displaystyle \frac{1}{32}\)</span> = <span class="math-inline">\(\displaystyle \frac{1}{16}，\frac{1}{16}\)</span> + <span class="math-inline">\(\displaystyle \frac{1}{16}\)</span> = <span class="math-inline">\(\displaystyle \frac{1}{8}，\frac{1}{8}\)</span> + <span class="math-inline">\(\displaystyle \frac{1}{8}\)</span> = <span class="math-inline">\(\displaystyle \frac{1}{4}\)</span>，<span class="math-inline">\(\displaystyle \frac{1}{4}\)</span> + <span class="math-inline">\(\displaystyle \frac{1}{4}\)</span> = <span class="math-inline">\(\displaystyle \frac{1}{2}\)</span>，<span class="math-inline">\(\displaystyle \frac{1}{2}\)</span> + <span class="math-inline">\(\displaystyle \frac{1}{2}\)</span> = 1 所以原式 = 1 - <span class="math-inline">\(\displaystyle \frac{1}{32}\)</span> =<strong><span class="math-inline">\(\displaystyle \frac{31}{32}\)</span></strong></p>
+<p><strong>方法点拨</strong>：分数里的"借一还一"，最典型的就是"1 减去最后一项"。</p></div>
+<div class="example-box callout" id="example-box-26"><p class="callout-title">计算题·标志性｜裂项相消入门</p><p><strong>题目</strong>：<span class="math-inline">\(\displaystyle \frac{1}{2}\)</span> + <span class="math-inline">\(\displaystyle \frac{1}{6}\)</span> + <span class="math-inline">\(\displaystyle \frac{1}{12}\)</span> + <span class="math-inline">\(\displaystyle \frac{1}{20}\)</span> + <span class="math-inline">\(\displaystyle \frac{1}{30}\)</span></p>
+<p><strong>解题过程</strong></p>
+<p>分母都是相邻两数之积，拆成两个分数之差： <span class="math-inline">\(\displaystyle \frac{1}{2}\)</span> = 1 - <span class="math-inline">\(\displaystyle \frac{1}{2}；\frac{1}{6}\)</span> = <span class="math-inline">\(\displaystyle \frac{1}{2}\)</span> - <span class="math-inline">\(\displaystyle \frac{1}{3}；\frac{1}{12}\)</span> = <span class="math-inline">\(\displaystyle \frac{1}{3}\)</span> - <span class="math-inline">\(\displaystyle \frac{1}{4}；\frac{1}{20}\)</span> = <span class="math-inline">\(\displaystyle \frac{1}{4}\)</span> - <span class="math-inline">\(\displaystyle \frac{1}{5}；\frac{1}{30}\)</span> = <span class="math-inline">\(\displaystyle \frac{1}{5}\)</span> - <span class="math-inline">\(\displaystyle \frac{1}{6}\)</span> 相加时中间项两两相消，只剩 1 - <span class="math-inline">\(\displaystyle \frac{1}{6}\)</span> =<strong><span class="math-inline">\(\displaystyle \frac{5}{6}\)</span></strong></p>
+<p><strong>方法点拨</strong>：裂项的本质是"把一项拆成两项，让相邻项互相抵消"，这本身也是一种分组。</p></div>
+<div class="example-box callout" id="example-box-27"><p class="callout-title">解答题·标志性｜夹逼法求整数部分</p><p><strong>题目</strong>：求 <span class="math-inline">\(\displaystyle \frac{1}{10}\)</span> + <span class="math-inline">\(\displaystyle \frac{1}{11}\)</span> + <span class="math-inline">\(\displaystyle \frac{1}{12}\)</span> + … + <span class="math-inline">\(\displaystyle \frac{1}{19}\)</span> 的和的整数部分。</p>
+<p><strong>解题过程</strong></p>
+<p>这是 10 项之和（分母 10 到 19），用夹逼法卡范围：</p>
+<p><strong>放大</strong>：每项都不超过 <span class="math-inline">\(\displaystyle \frac{1}{10}\)</span>（其余各项严格小于 <span class="math-inline">\(\displaystyle \frac{1}{10}\)</span>），所以和 &lt; 10 × <span class="math-inline">\(\displaystyle \frac{1}{10}\)</span> = 1 <strong>缩小</strong>：每项都大于 <span class="math-inline">\(\displaystyle \frac{1}{19}\)</span>，所以和 &gt; 10 × <span class="math-inline">\(\displaystyle \frac{1}{19}\)</span> = <span class="math-inline">\(\displaystyle \frac{10}{19}\)</span> &gt; <span class="math-inline">\(\displaystyle \frac{1}{2}\)</span></p>
+<p>所以<strong><span class="math-inline">\(\displaystyle \frac{1}{2}\)</span> &lt; 和 &lt; 1</strong>，整数部分是<strong>0</strong>。</p>
+<p><strong>方法点拨</strong>：夹逼法不需要算出任何一项的精确值，只要找到"放大值"和"缩小值"把它卡住。</p></div>
+<p><strong>补充练习</strong>：① <span class="math-inline">\(\displaystyle \frac{1}{2}\)</span> + <span class="math-inline">\(\displaystyle \frac{1}{4}\)</span> + <span class="math-inline">\(\displaystyle \frac{1}{8}\)</span> + <span class="math-inline">\(\displaystyle \frac{1}{16}\)</span> = 1 - <span class="math-inline">\(\displaystyle \frac{1}{16}\)</span> =<strong><span class="math-inline">\(\displaystyle \frac{15}{16}\)</span></strong>；② <span class="math-inline">\(\displaystyle \frac{1}{2}\)</span> + <span class="math-inline">\(\displaystyle \frac{1}{6}\)</span> + <span class="math-inline">\(\displaystyle \frac{1}{12}\)</span> + … + <span class="math-inline">\(\displaystyle \frac{1}{110}\)</span> = (1 - <span class="math-inline">\(\displaystyle \frac{1}{2}\)</span>) + (<span class="math-inline">\(\displaystyle \frac{1}{2}\)</span> - <span class="math-inline">\(\displaystyle \frac{1}{3}\)</span>) + … + (<span class="math-inline">\(\displaystyle \frac{1}{10}\)</span> - <span class="math-inline">\(\displaystyle \frac{1}{11}\)</span>) = 1 - <span class="math-inline">\(\displaystyle \frac{1}{11}\)</span> =<strong><span class="math-inline">\(\displaystyle \frac{10}{11}\)</span></strong>。</p>
+<hr>
+<h1 id="sec-17">数与运算 7　错中求解</h1>
+<blockquote><p>本模块只收录<strong>错中求解</strong>。源文件的第二部分"还原问题"与我们的<strong>考点 39　还原法解题</strong>重复，已跳过；其"一半多几/少几"口诀与例题已补进考点 39。</p></blockquote>
+<h2 id="sec-18">知识点解读</h2>
+<p>错中求解，是指在进行加、减、乘、除计算时，由于把某些数字或运算符号看错导致结果出错，再根据<strong>错误的计算过程和结果</strong>推导出正确结果的问题。</p>
+<p>核心在于"<strong>变中找不变</strong>"：抓住错误算式与正确算式之间的共同量（如另一个加数、另一个乘数没有改变），由差值关系反推出正确的数字与结果。</p>
+<h2 id="sec-19">核心解题方法</h2>
+<div class="table-scroll"><table><thead><tr><th>方法</th><th>适用</th><th>做法要点</th></tr></thead><tbody><tr><td>差值调整法</td><td>加、减法</td><td>加数（或被减数）看大了，和（或差）就偏大，需减去多算的部分；看小了则加上少算的部分。减数看大了，差会偏小，需补回多减的部分；减数看小了，差会偏大，需减去少减的部分</td></tr><tr><td>倍数／比例法</td><td>乘、除法</td><td>把乘数（或被除数）看成原来的若干倍，积（或商）随之改变；抓住"另一个量不变"，用错误结果与正确结果的差 ÷ 看错造成的份数差，倒推出没看错的那个量</td></tr></tbody></table></div>
+<div class="example-box callout" id="example-box-28"><p class="callout-title">解答题·中等｜加减法中的错中求解</p><p><strong>题目</strong>：小明计算一道减法题时，把被减数个位上的 3 错写成 8，把减数十位上的 6 错写成 0，算得的差是 199。正确的差是多少？</p>
+<p><strong>解题过程</strong></p>
+<p>被减数个位 3 写成 8 → 被减数增加 8 - 3 = 5，差增加 5。 减数十位 6 写成 0 → 减数减少 60 - 0 = 60，减数减少使差再增加 60。 现在的差比正确的差一共多增加了 5 + 60 = 65。</p>
+<p>正确的差 = 199 - 65 =<strong>134</strong></p>
+<p><strong>方法点拨</strong>：抓住"共同量不变"，用错误与正确的差值反推。</p></div>
+<div class="example-box callout" id="example-box-29"><p class="callout-title">解答题·中等｜乘除法中的错中求解</p><p><strong>题目</strong>：小华计算一道乘法题时，把其中一个乘数 21 看成了 12，结果得到的积比正确的积少了 180。正确的积是多少？</p>
+<p><strong>解题过程</strong></p>
+<p>乘数 21 看成 12 → 少算了 21 - 12 = 9 个"另一个乘数"。 这 9 个"另一个乘数"的和就是少算的 180，所以另一个乘数 = 180 ÷ 9 = 20。</p>
+<p>正确的积 = 21 × 20 =<strong>420</strong></p>
+<p><strong>方法点拨</strong>：抓住"另一个乘数不变"，用少的积 ÷ 份数差倒推。</p></div>
+<div class="pitfall callout" id="pitfall-3"><p class="callout-title">易错提醒</p><p>1.<strong>分清"看错的是被减数还是减数"</strong>：减数看大反而使差偏小，方向不要搞反。 2.<strong>注意数位</strong>：十位上写错，变化量是"数字差 × 10"，不是数字差本身。</p>
+<ol><li>乘除法题先确认"哪个量没变"，再列差值关系，别直接去改错的数。</li></ol></div>
+<hr>
+<h1 id="sec-20">数与运算 8　繁分数运算</h1>
+<h2 id="sec-21">什么是繁分数</h2>
+<p><strong>定义</strong>：一个分数的分子或分母中含有分数（也可以含有分数的四则运算），这样的分数叫做繁分数。判断标准只有一条：<strong>分数线不止一条</strong>，或某一部分里还套着分数。</p>
+<p>结构分三部分：分子部分（一个数、一个分数或一个算式）← 主分数线 → 分母部分。</p>
+<div class="keypoint callout" id="keypoint-5"><p class="callout-title">怎么认主分数线</p><p>几条线里挑<strong>最长的</strong>；一样长时挑<strong>和等号齐平</strong>的那条。认错主分数线，分子分母就会颠倒——这是繁分数最容易出错的地方。</p>
+<p><strong>本质</strong>：繁分数就是除法的另一种写法，分数线相当于除号，上面的除以下面的，所以一定能化成普通分数或整数。</p></div>
+<h2 id="sec-22">化简的三条依据</h2>
+<div class="table-scroll"><table><thead><tr><th>依据</th><th>内容</th><th>在繁分数中的用法</th></tr></thead><tbody><tr><td>① 分数与除法</td><td><span class="math-inline">\(\displaystyle \frac{a}{b} = a \div b\)</span></td><td>把繁分数写成"分子部分 ÷ 分母部分"</td></tr><tr><td>② 分数的基本性质</td><td>分子分母同乘（或同除以）相同的非 0 数，分数值不变</td><td>分子分母同乘各小分母的最小公倍数，一次消掉所有小分母</td></tr><tr><td>③ 除法的性质</td><td>除以一个数等于乘这个数的倒数</td><td>分数除以分数时改成乘倒数，约分更快</td></tr></tbody></table></div>
+<h2 id="sec-23">化简四步法</h2>
+<p>1.<strong>找主线</strong>：认清哪条是主分数线，明确"谁除以谁"。 2.<strong>各算各的</strong>：分子部分、分母部分分别计算，各自遵守"先括号、再乘除、后加减"。 3.<strong>化除为乘或同乘去分母</strong>：分子部分 ÷ 分母部分；若分数线很多，让分子分母同乘各小分母的最小公倍数，把"分数的分数"变成"整数的整数"。 4.<strong>约成最简</strong>：先约分再相乘，最后检查是不是最简分数。</p>
+<h2 id="sec-24">四种常用方法</h2>
+<div class="table-scroll"><table><thead><tr><th>方法</th><th>适用情形</th><th>做法要点</th></tr></thead><tbody><tr><td>逐步化简（由内到外）</td><td>连分数、层层嵌套</td><td>从最下层（最里面）算起，一层层往上收</td></tr><tr><td>同乘消分母</td><td>分子、分母都是"分数的加减"</td><td>分子分母同乘各小分母的最小公倍数，<strong>每一项都要乘</strong></td></tr><tr><td>化除为乘（取倒数）</td><td>上下各是一个分数</td><td>先约分再乘</td></tr><tr><td>先统一形式</td><td>混有小数、带分数</td><td>小数化分数或分数化小数；带分数先化假分数</td></tr></tbody></table></div>
+<div class="keypoint callout" id="keypoint-6"><p class="callout-title">一句话选方法</p><p>上面下面都是"一个分数"→<strong>取倒数相乘</strong>；上面下面是"一串分数加减"→<strong>同乘最小公倍数</strong>；层层套着 →<strong>从最里面往外算</strong>。</p></div>
+<div class="example-box callout" id="example-box-30"><p class="callout-title">化简题·基础｜上下各是一个分数</p><p><strong>题目</strong>：化简 <span class="math-inline">\(\displaystyle \frac{3}{4}\)</span> ÷ <span class="math-inline">\(\displaystyle \frac{9}{8}\)</span></p>
+<p><strong>解题过程</strong></p>
+<p>上下各是一个分数，化除为乘、用倒数： <span class="math-inline">\(\displaystyle \frac{3}{4}\)</span> ÷ <span class="math-inline">\(\displaystyle \frac{9}{8}\)</span> = <span class="math-inline">\(\displaystyle \frac{3}{4}\)</span> × <span class="math-inline">\(\displaystyle \frac{8}{9}\)</span> = (3 × 8)/(4 × 9) =<strong><span class="math-inline">\(\displaystyle \frac{2}{3}\)</span></strong></p>
+<p><strong>方法点拨</strong>：先交叉约分（3 与 9 约 3、8 与 4 约 4）再乘，比乘完再约省事。</p>
+<blockquote><p>原文件此题分数以公式对象存储，数值依据原文"3 与 9 约 3、8 与 4 约 4"的约分提示还原。</p></blockquote></div>
+<div class="example-box callout" id="example-box-31"><p class="callout-title">化简题·中等｜同乘消分母（主力方法）</p><p><strong>题目</strong>：化简 (<span class="math-inline">\(\displaystyle \frac{1}{2}\)</span> + <span class="math-inline">\(\displaystyle \frac{1}{3}\)</span>) ÷ (<span class="math-inline">\(\displaystyle \frac{1}{2}\)</span> - <span class="math-inline">\(\displaystyle \frac{1}{4}\)</span>)</p>
+<p><strong>解题过程</strong></p>
+<p>分子、分母里的小分母是 2、3、4，最小公倍数是 12。分子分母同时乘 12，每一项都要乘：</p>
+<ul><li>分子：<span class="math-inline">\(\displaystyle \frac{1}{2}\)</span> × 12 + <span class="math-inline">\(\displaystyle \frac{1}{3}\)</span> × 12 = 6 + 4 = 10</li><li>分母：<span class="math-inline">\(\displaystyle \frac{1}{2}\)</span> × 12 - <span class="math-inline">\(\displaystyle \frac{1}{4}\)</span> × 12 = 6 - 3 = 3</li></ul>
+<p>原式 =<strong><span class="math-inline">\(\displaystyle \frac{10}{3}\)</span></strong></p>
+<p><strong>方法点拨</strong>：把"分数的分数"一步变成"整数的整数"，比分步通分快得多，是繁分数化简的主力方法。</p></div>
+<div class="example-box callout" id="example-box-32"><p class="callout-title">化简题·较难｜三项同乘消分母</p><p><strong>题目</strong>：化简 (<span class="math-inline">\(\displaystyle \frac{1}{2}\)</span> + <span class="math-inline">\(\displaystyle \frac{2}{3}\)</span> + <span class="math-inline">\(\displaystyle \frac{3}{4}\)</span>) ÷ (<span class="math-inline">\(\displaystyle \frac{1}{2}\)</span> + <span class="math-inline">\(\displaystyle \frac{1}{3}\)</span> + <span class="math-inline">\(\displaystyle \frac{1}{4}\)</span>)</p>
+<p><strong>解题过程</strong></p>
+<p>小分母 2、3、4 的最小公倍数是 12，分子分母同乘 12：</p>
+<ul><li>分子：6 + 8 + 9 = 23</li><li>分母：6 + 4 + 3 = 13</li></ul>
+<p>原式 =<strong><span class="math-inline">\(\displaystyle \frac{23}{13}\)</span></strong>（已是最简）</p>
+<p><strong>方法点拨</strong>：同乘 12 的关键是"每一项都乘"，漏乘一项就全错了。</p></div>
+<div class="example-box callout" id="example-box-33"><p class="callout-title">化简题·中等｜带分数的繁分数</p><p><strong>题目</strong>：化简 (1 + <span class="math-inline">\(\displaystyle \frac{1}{3}\)</span>) ÷ (1 - <span class="math-inline">\(\displaystyle \frac{1}{3}\)</span>)</p>
+<p><strong>解题过程</strong></p>
+<p>先各算各的：1 + <span class="math-inline">\(\displaystyle \frac{1}{3}\)</span> = <span class="math-inline">\(\displaystyle \frac{4}{3}\)</span>；1 - <span class="math-inline">\(\displaystyle \frac{1}{3}\)</span> = <span class="math-inline">\(\displaystyle \frac{2}{3}\)</span>。 原式 = <span class="math-inline">\(\displaystyle \frac{4}{3}\)</span> ÷ <span class="math-inline">\(\displaystyle \frac{2}{3}\)</span> = <span class="math-inline">\(\displaystyle \frac{4}{3}\)</span> × <span class="math-inline">\(\displaystyle \frac{3}{2}\)</span> =<strong>2</strong></p></div>
+<div class="example-box callout" id="example-box-34"><p class="callout-title">化简题·中等｜分母差为 1 型</p><p><strong>题目</strong>：化简 (<span class="math-inline">\(\displaystyle \frac{1}{3}\)</span> + <span class="math-inline">\(\displaystyle \frac{1}{4}\)</span>) ÷ (<span class="math-inline">\(\displaystyle \frac{1}{3}\)</span> - <span class="math-inline">\(\displaystyle \frac{1}{4}\)</span>)</p>
+<p><strong>解题过程</strong></p>
+<p>分子分母同乘 12：(4 + 3) ÷ (4 - 3) = 7 ÷ 1 =<strong>7</strong></p></div>
+<div class="pitfall callout" id="pitfall-4"><p class="callout-title">易错提醒</p><p>1.<strong>主分数线找错</strong>：几条线里要挑最长的；找错就把分子分母颠倒，结果变成倒数。 2.<strong>整数没进分数</strong>：2 + <span class="math-inline">\(\displaystyle \frac{1}{3}\)</span> 要先化成假分数，不能把整数直接当分子。 3.<strong>同乘时漏项</strong>：分子分母同乘 12，(<span class="math-inline">\(\displaystyle \frac{1}{2}\)</span> + <span class="math-inline">\(\displaystyle \frac{1}{3}\)</span>) 要变成 6 + 4，两项都要乘。 4.<strong>分子分母不能各自约分</strong>：约分只能在"分子的整体"与"分母的整体"之间进行。 5.<strong>连分数顺序反了</strong>：一定由内向外、由下向上。</p>
+<ol><li>结果要看能否约分，假分数按题目要求化带分数；主分数线下面的部分必须不为 0。</li></ol></div>
+<h2 id="sec-25">补：其余例题（分数值已从源文件的公式对象中逐条恢复）</h2>
+<blockquote><p>说明：这些例题的分数在原 Word 文件里是公式对象，纯文本提取时会丢空。这次直接从文件的公式对象里取值恢复，其中"含运算型"一题此前按约分线索推断有误，已按原文公式对象更正为下表的第一题。</p></blockquote>
+<div class="example-box callout" id="example-box-35"><p class="callout-title">化简题·基础｜含运算型（已更正数值）</p><p><strong>题目</strong>：化简 (2 + <span class="math-inline">\(\displaystyle \frac{1}{3}\)</span>) ÷ (1 - <span class="math-inline">\(\displaystyle \frac{1}{4}\)</span>)</p>
+<p><strong>解题过程</strong></p>
+<p>分子部分、分母部分先各自算好（带分数化假分数）： 分子部分：2 + <span class="math-inline">\(\displaystyle \frac{1}{3}\)</span> = <span class="math-inline">\(\displaystyle \frac{7}{3}\)</span>；分母部分：1 - <span class="math-inline">\(\displaystyle \frac{1}{4}\)</span> = <span class="math-inline">\(\displaystyle \frac{3}{4}\)</span> 原式 = (<span class="math-inline">\(\displaystyle \frac{7}{3)}\)</span> ÷ (¾) = (<span class="math-inline">\(\displaystyle \frac{7}{3)}\)</span> × (<span class="math-inline">\(\displaystyle \frac{4}{3)}\)</span> = <span class="math-inline">\(\displaystyle \frac{28}{9}\)</span> =<strong>3又1/9</strong></p>
+<p><strong>方法点拨</strong>：绝不能把 2 + <span class="math-inline">\(\displaystyle \frac{1}{3}\)</span> 直接写成"分子 2 + 1、分母 3"——整数要先进分数，2 + <span class="math-inline">\(\displaystyle \frac{1}{3}\)</span> = <span class="math-inline">\(\displaystyle \frac{7}{3}\)</span>。</p></div>
+<div class="example-box callout" id="example-box-36"><p class="callout-title">化简题·标志性｜连分数由内向外</p><p><strong>题目</strong>：化简 1 ÷ [1 + 1 ÷ (1 + <span class="math-inline">\(\displaystyle \frac{1}{2}\)</span>)]</p>
+<p><strong>解题过程</strong></p>
+<p>从最里层往外算，一层层收： 最里层：1 + <span class="math-inline">\(\displaystyle \frac{1}{2}\)</span> = <span class="math-inline">\(\displaystyle \frac{3}{2}\)</span> 第二层：1 ÷ (<span class="math-inline">\(\displaystyle \frac{3}{2}\)</span>) = <span class="math-inline">\(\displaystyle \frac{2}{3}\)</span> 第三层：1 + <span class="math-inline">\(\displaystyle \frac{2}{3}\)</span> = <span class="math-inline">\(\displaystyle \frac{5}{3}\)</span> 最外层：1 ÷ (<span class="math-inline">\(\displaystyle \frac{5}{3}\)</span>) =<strong><span class="math-inline">\(\displaystyle \frac{3}{5}\)</span></strong></p>
+<p><strong>方法点拨</strong>：连分数像剥洋葱，永远从最下面那一层开始，一层算完再往上走。</p></div>
+<div class="example-box callout" id="example-box-37"><p class="callout-title">化简题·较难｜三层连分数</p><p><strong>题目</strong>：化简 1 + 1 ÷ [2 + 1 ÷ (3 + <span class="math-inline">\(\displaystyle \frac{1}{4}\)</span>)]</p>
+<p><strong>解题过程</strong></p>
+<p>由内向外： <span class="math-inline">\(\displaystyle 3 + \frac{1}{4} = \frac{13}{4}\)</span> → <span class="math-inline">\(\displaystyle 1 \div \frac{13}{4} = \frac{4}{13}\)</span> <span class="math-inline">\(\displaystyle 2 + \frac{4}{13} = \frac{30}{13}\)</span> → <span class="math-inline">\(\displaystyle 1 \div \frac{30}{13} = \frac{13}{30}\)</span> 1 + <span class="math-inline">\(\displaystyle \frac{13}{30}\)</span> =<strong><span class="math-inline">\(\displaystyle \frac{43}{30}\)</span> = 1又13/30</strong></p></div>
+<div class="example-box callout" id="example-box-38"><p class="callout-title">化简题·中等｜含小数型</p><p><strong>题目</strong>：化简 (0.25 + <span class="math-inline">\(\displaystyle \frac{1}{4}\)</span>) ÷ (1 - <span class="math-inline">\(\displaystyle \frac{3}{8}\)</span>)</p>
+<p><strong>解题过程</strong></p>
+<p>先把小数统一成分数：0.25 = <span class="math-inline">\(\displaystyle \frac{1}{4}\)</span> 分子：<span class="math-inline">\(\displaystyle \frac{1}{4}\)</span> + <span class="math-inline">\(\displaystyle \frac{1}{4}\)</span> = <span class="math-inline">\(\displaystyle \frac{1}{2}\)</span>；分母：1 - <span class="math-inline">\(\displaystyle \frac{3}{8}\)</span> = <span class="math-inline">\(\displaystyle \frac{5}{8}\)</span> 原式 = (<span class="math-inline">\(\displaystyle \frac{1}{2}\)</span>) ÷ (<span class="math-inline">\(\displaystyle \frac{5}{8}\)</span>) = (<span class="math-inline">\(\displaystyle \frac{1}{2}\)</span>) × (<span class="math-inline">\(\displaystyle \frac{8}{5}\)</span>) =<strong><span class="math-inline">\(\displaystyle \frac{4}{5}\)</span></strong></p>
+<p><strong>方法点拨</strong>：混有小数的繁分数，先统一成一种形式再动笔，别一半小数一半分数地算。</p></div>
+<div class="example-box callout" id="example-box-39"><p class="callout-title">化简题·中等｜代入求值</p><p><strong>题目</strong>：当 a = <span class="math-inline">\(\displaystyle \frac{1}{2}\)</span>、b = <span class="math-inline">\(\displaystyle \frac{1}{3}\)</span> 时，求 (a + b) ÷ (a - b) 的值。</p>
+<p><strong>解题过程</strong></p>
+<p>(<span class="math-inline">\(\displaystyle \frac{1}{2}\)</span> + <span class="math-inline">\(\displaystyle \frac{1}{3}\)</span>) ÷ (<span class="math-inline">\(\displaystyle \frac{1}{2}\)</span> - <span class="math-inline">\(\displaystyle \frac{1}{3}\)</span>) = <span class="math-inline">\(\displaystyle \frac{5}{6}\)</span> ÷ <span class="math-inline">\(\displaystyle \frac{1}{6}\)</span> = <span class="math-inline">\(\displaystyle \frac{5}{6}\)</span> × 6 =<strong>5</strong></p>
+<p><strong>方法点拨</strong>：也可先化简字母式 <span class="math-inline">\(\displaystyle \frac{a + b}{a - b}\)</span> 再代值，结果相同。</p></div>
+<div class="example-box callout" id="example-box-40"><p class="callout-title">化简题·中等｜结果巧为最简分数</p><p><strong>题目</strong>：化简 (<span class="math-inline">\(\displaystyle \frac{1}{2}\)</span> + <span class="math-inline">\(\displaystyle \frac{1}{3}\)</span> + <span class="math-inline">\(\displaystyle \frac{1}{6}\)</span>) ÷ (<span class="math-inline">\(\displaystyle \frac{1}{2}\)</span> + <span class="math-inline">\(\displaystyle \frac{1}{3}\)</span> - <span class="math-inline">\(\displaystyle \frac{1}{6}\)</span>)</p>
+<p><strong>解题过程</strong></p>
+<p>小分母 2、3、6 的最小公倍数是 6，分子分母同乘 6： 分子：3 + 2 + 1 = 6；分母：3 + 2 - 1 = 4 原式 = <span class="math-inline">\(\displaystyle \frac{6}{4}\)</span> =<strong><span class="math-inline">\(\displaystyle \frac{3}{2}\)</span></strong></p>
+<p><strong>方法点拨</strong>：直接通分也得同一结果：分子 = <span class="math-inline">\(\displaystyle \frac{6}{6}\)</span> = 1，分母 = <span class="math-inline">\(\displaystyle \frac{4}{6}\)</span> = <span class="math-inline">\(\displaystyle \frac{2}{3}\)</span>，1 ÷ <span class="math-inline">\(\displaystyle \frac{2}{3}\)</span> = <span class="math-inline">\(\displaystyle \frac{3}{2}\)</span>。</p></div>
+<div class="example-box callout" id="example-box-41"><p class="callout-title">应用题·基础｜包含几个几</p><p><strong>题目</strong>：一根绳子长 <span class="math-inline">\(\displaystyle \frac{2}{3}\)</span> 米，每 <span class="math-inline">\(\displaystyle \frac{1}{6}\)</span> 米剪一段，可以剪成几段？</p>
+<p><strong>解题过程</strong></p>
+<p>求 <span class="math-inline">\(\displaystyle \frac{2}{3}\)</span> 里面有几个 <span class="math-inline">\(\displaystyle \frac{1}{6}\)</span>，用除法：(<span class="math-inline">\(\displaystyle \frac{2}{3}\)</span>) ÷ (<span class="math-inline">\(\displaystyle \frac{1}{6}\)</span>) = (<span class="math-inline">\(\displaystyle \frac{2}{3}\)</span>) × 6 =<strong>4（段）</strong></p>
+<p><strong>方法点拨</strong>：繁分数的"除以一个分数"，在应用题里就是"求一个量里包含几个另一个量"。</p></div>
+<p><strong>补充练习（分数已恢复）</strong></p>
+<div class="table-scroll"><table><thead><tr><th>题目</th><th>过程</th><th>答案</th></tr></thead><tbody><tr><td><span class="math-inline">\(\displaystyle \frac{5}{6} \div \frac{10}{9}\)</span></td><td><span class="math-inline">\(\displaystyle \frac{5}{6} \times \frac{9}{10}\)</span></td><td><strong>¾</strong></td></tr><tr><td><span class="math-inline">\(\displaystyle (1 + \frac{2}{5} \div (1 - \frac{1}{3}\)</span></td><td><span class="math-inline">\(\displaystyle \frac{7}{5} \div \frac{2}{3} = \frac{7}{5} \times \frac{3}{2} = \frac{21}{10}\)</span></td><td><strong>2又1/10</strong></td></tr><tr><td><span class="math-inline">\(\displaystyle 1 \div [2 + 1 \div (1 + \frac{1}{3}]\)</span></td><td><span class="math-inline">\(\displaystyle 1 + \frac{1}{3} = \frac{4}{3} → 1 \div \frac{4}{3} = \frac{3}{4} → 2 + \frac{3}{4} = \frac{11}{4} → 1 \div \frac{11}{4}\)</span></td><td><strong>\frac{4}{11}</strong></td></tr><tr><td>(<span class="math-inline">\(\displaystyle \frac{1}{3}\)</span> + <span class="math-inline">\(\displaystyle \frac{1}{4}\)</span>) ÷ (<span class="math-inline">\(\displaystyle \frac{1}{3}\)</span> - <span class="math-inline">\(\displaystyle \frac{1}{4}\)</span>)</td><td>同乘 12：(4 + 3) ÷ (4 - 3) = 7 ÷ 1</td><td><strong>7</strong></td></tr><tr><td><span class="math-inline">\(\displaystyle (0.75 - \frac{1}{2} \div \frac{1}{4} + 0.5)\)</span></td><td>统一分数：(¼) ÷ (¾)</td><td><strong>⅓</strong></td></tr><tr><td>x = ⅔ 时求 (x + ⅓) ÷ (x - ⅓)</td><td><span class="math-inline">\(\displaystyle 1 \div \frac{1}{3}\)</span></td><td><strong>3</strong></td></tr><tr><td>钢管长 ¾ 米，每 <span class="math-inline">\(\displaystyle \frac{1}{8}\)</span> 米锯一段</td><td><span class="math-inline">\(\displaystyle \frac{3}{4} \div \frac{1}{8} = \frac{3}{4} \times 8\)</span></td><td><strong>6 段</strong></td></tr></tbody></table></div>
+<hr>
+<h1 id="sec-26">数与运算 9　等差数列与等比数列</h1>
+<h2 id="sec-27">第一部分　等差数列</h2>
+<p><strong>知识点</strong>：从第二项起，每一项与它前一项的差都等于同一个常数的数列，这个常数叫<strong>公差</strong>，用 d 表示。核心特征是 aₙ - aₙ₋₁ = d（n ≥ 2）。每一项都由首项 a₁ 和公差 d 唯一确定；d 为正则递增，为负则递减，为零时常数列。</p>
+<div class="table-scroll"><table><thead><tr><th>公式</th><th>内容</th></tr></thead><tbody><tr><td>通项公式</td><td><span class="math-inline">\(a_{n} = a_{1} + (n - 1)d\)</span></td></tr><tr><td>推广形式</td><td><span class="math-inline">\(a_{n} = aₘ + (n - m)d\)</span></td></tr><tr><td>前 n 项和</td><td><span class="math-inline">\(S_{n} = n \times (a_{1} + a_{n}) \div 2 = n \times a_{1} + n(n - 1)d \div 2\)</span></td></tr><tr><td>重要性质</td><td>当 m + n = p + r 时，aₘ + aₙ = aₚ + aᵣ</td></tr><tr><td>求项数</td><td>n = （末项 - 首项） ÷ 公差 + 1</td></tr></tbody></table></div>
+<div class="example-box callout" id="example-box-42"><p class="callout-title">计算题·基础｜等差求和（标志性）</p><p><strong>题目</strong>：计算 2 + 4 + 6 + 8 + …… + 100。</p>
+<p><strong>解题过程</strong></p>
+<p>首项 a₁ = 2、末项 aₙ = 100、公差 d = 2。 项数 n = (100 - 2) ÷ 2 + 1 = 50。 S = 50 × (2 + 100) ÷ 2 = 50 × 51 =<strong>2550</strong></p>
+<p><strong>秒杀</strong>：等差求和 = （首项 + 末项） × 项数 ÷ 2。</p></div>
+<div class="example-box callout" id="example-box-43"><p class="callout-title">解答题·中等｜已知两项求首项与公差</p><p><strong>题目</strong>：某等差数列的第 3 项为 7，第 10 项为 35，求首项与公差。</p>
+<p><strong>解题过程</strong></p>
+<p>第 10 项与第 3 项相差 10 - 3 = 7 个公差，对应数值相差 35 - 7 = 28， 所以公差 d = 28 ÷ 7 =<strong>4</strong>。 首项 a₁ = a₃ - 2d = 7 - 8 =<strong>-1</strong>。</p>
+<p>验证：a₁₀ = -1 + 9 × 4 = 35 ✔</p>
+<p><strong>方法点拨</strong>：跨 n 个间隔就加 n 个公差，不是 n + 1 个。</p></div>
+<div class="example-box callout" id="example-box-44"><p class="callout-title">应用题·中等｜生产零件（等差实际应用）</p><p><strong>题目</strong>：某工厂连续 10 个月生产零件，第一个月生产 1000 个，以后每月比上月多生产 200 个。这 10 个月共生产多少个？</p>
+<p><strong>解题过程</strong></p>
+<p>每月产量构成首项 1000、公差 200 的等差数列。 第 10 个月产量 = 1000 + 9 × 200 = 2800（个） 总量 S₁₀ = 10 × (1000 + 2800) ÷ 2 = 10 × 1900 =<strong>19000（个）</strong></p>
+<p><strong>方法点拨</strong>：实际问题先识别首项、公差、项数，再套求和公式。</p></div>
+<h2 id="sec-28">第二部分　等比数列</h2>
+<p><strong>知识点</strong>：从第二项起，每一项与它前一项的比都等于同一个非零常数的数列，这个常数叫<strong>公比</strong>，用 q 表示。核心特征是 aₙ ÷ aₙ₋₁ = q（q ≠ 0）；各项均不为零。|q| &gt; 1 时各项绝对值递增，|q| &lt; 1 时递减。</p>
+<div class="table-scroll"><table><thead><tr><th>公式</th><th>内容</th></tr></thead><tbody><tr><td>通项公式</td><td><span class="math-inline">\(a_{n} = a_{1} \times q^{n-1}\)</span></td></tr><tr><td>推广形式</td><td><span class="math-inline">\(a_{n} = aₘ \times q^{n-m}\)</span></td></tr><tr><td>前 n 项和</td><td>q ≠ 1 时 Sₙ = a₁ × (1 - <span class="math-inline">\(q^{n}\)</span>) ÷ (1 - q)；q = 1 时 Sₙ = n × a₁</td></tr><tr><td>重要性质</td><td>当 m + n = p + r 时，aₘ × aₙ = aₚ × aᵣ</td></tr></tbody></table></div>
+<div class="example-box callout" id="example-box-45"><p class="callout-title">计算题·中等｜倍增求和（标志性）</p><p><strong>题目</strong>：计算 1 + 2 + 4 + 8 + …… + 256。</p>
+<p><strong>解题过程</strong></p>
+<p>首项 a₁ = 1、公比 q = 2 的等比数列，末项 256 = <span class="math-inline">\(2^{8}\)</span>，共 9 项。 S = 1 × (1 - <span class="math-inline">\(2^{9})\)</span> ÷ (1 - 2) = <span class="math-inline">\(2^{9}\)</span> - 1 = 512 - 1 =<strong>511</strong></p>
+<p><strong>秒杀</strong>：公比 2 的等比数列求和 = 末项 × 2 - 1。</p></div>
+<div class="example-box callout" id="example-box-46"><p class="callout-title">解答题·较难｜求公比与指定项</p><p><strong>题目</strong>：某等比数列的第 2 项为 6，第 5 项为 162，求公比与第 8 项。</p>
+<p><strong>解题过程</strong></p>
+<p>第 5 项与第 2 项相差 3 个公比倍数，比值为 162 ÷ 6 = 27 = <span class="math-inline">\(q^{3}\)</span>，所以公比<strong>q = 3</strong>。 首项 a₁ = 6 ÷ 3 = 2。 第 8 项 a₈ = a₅ × <span class="math-inline">\(q^{3}\)</span> = 162 × 27 =<strong>4374</strong></p>
+<p><strong>方法点拨</strong>：间隔 n 个公比，倍数取 <span class="math-inline">\(q^{n}\)</span> 而非 <span class="math-inline">\(q^{n+1}\)</span>。</p></div>
+<div class="pitfall callout" id="pitfall-5"><p class="callout-title">易错提醒</p><p>1.<strong>等差与等比判定不可混淆</strong>：相邻项作差为常数是等差，作比为常数是等比；验证时至少比较三组相邻项。 2.<strong>等比求和必须分 q = 1 与 q ≠ 1 讨论</strong>，否则直接套公式会因分母为零出错。</p>
+<ol><li>由第 m 项推第 n 项，乘或加的是<strong>(n - m)</strong>个公比或公差倍数，不是 (n - m + 1) 个。</li><li>等差项数是"末项减首项除以公差<strong>再加 1</strong>"，切勿漏掉加 1。</li></ol></div>
+<hr>
+<h1 id="sec-29">数与运算 10　裂项相消与换元法</h1>
+<blockquote><p>换元法部分含一元二次方程、根式方程等内容，属<strong>初高中衔接</strong>范围，小升初阶段可只做"裂项相消"，换元部分作了解即可。</p></blockquote>
+<h2 id="sec-30">一、裂项相消法</h2>
+<p><strong>原理</strong>：把求和式中的每一项拆成"两项之差"，使相邻两项相加时一正一负相互抵消，最后只剩首尾少数几项。关键是两点：① 拆出的两项必须能前后衔接抵消；② 拆项后要把多出的系数还原，保证与原式相等。</p>
+<p><strong>常见裂项模型</strong>（先对照分母结构判断属于哪一类，再套模型）</p>
+<div class="table-scroll"><table><thead><tr><th>类型</th><th>原式通项</th><th>裂项结果</th></tr></thead><tbody><tr><td>相邻整数乘积</td><td>1 / [n(n + 1)]</td><td><span class="math-inline">\(\displaystyle \frac{1}{n}\)</span> - 1/(n + 1)</td></tr><tr><td>间隔 k 的乘积</td><td>1 / [n(n + k)]</td><td>(<span class="math-inline">\(\displaystyle \frac{1}{k)}\)</span>·[<span class="math-inline">\(\displaystyle \frac{1}{n}\)</span> - 1/(n + k)]</td></tr><tr><td>相邻奇数乘积</td><td>1 / [(2n - 1)(2n + 1)]</td><td>(<span class="math-inline">\(\displaystyle \frac{1}{2}\)</span>)·[1/(2n - 1) - 1/(2n + 1)]</td></tr><tr><td>三项乘积</td><td>1 / [n(n + 1)(n + 2)]</td><td>(<span class="math-inline">\(\displaystyle \frac{1}{2}\)</span>)·[1/(n(n + 1)) - 1/((n + 1)(n + 2))]</td></tr><tr><td>根式裂项</td><td>1 / (√(n + 1) + √n)</td><td>√(n + 1) - √n（分母有理化后）</td></tr></tbody></table></div>
+<div class="example-box callout" id="example-box-47"><p class="callout-title">计算题·基础｜相邻整数乘积求和（标志性）</p><p><strong>题目</strong>：计算 1/(1 × 2) + 1/(2 × 3) + 1/(3 × 4) + … + 1/[n(n + 1)]。</p>
+<p><strong>解题过程</strong></p>
+<p>由模型 1/[k(k + 1)] = <span class="math-inline">\(\displaystyle \frac{1}{k}\)</span> - 1/(k + 1)，逐项拆开： 原式 = (1 - <span class="math-inline">\(\displaystyle \frac{1}{2}\)</span>) + (<span class="math-inline">\(\displaystyle \frac{1}{2}\)</span> - <span class="math-inline">\(\displaystyle \frac{1}{3}\)</span>) + (<span class="math-inline">\(\displaystyle \frac{1}{3}\)</span> - <span class="math-inline">\(\displaystyle \frac{1}{4}\)</span>) + … + (1/n - 1/(n + 1)) 中间的 -<span class="math-inline">\(\displaystyle \frac{1}{2}\)</span> 与 + <span class="math-inline">\(\displaystyle \frac{1}{2}\)</span>、-<span class="math-inline">\(\displaystyle \frac{1}{3}\)</span> 与 + <span class="math-inline">\(\displaystyle \frac{1}{3}\)</span>……全部抵消，只剩首项 1 和末项 -1/(n + 1)。</p>
+<p>原式 = 1 - 1/(n + 1) =<strong>n/(n + 1)</strong></p></div>
+<div class="example-box callout" id="example-box-48"><p class="callout-title">计算题·中等｜相邻奇数乘积求和（标志性）</p><p><strong>题目</strong>：计算 1/(1 × 3) + 1/(3 × 5) + 1/(5 × 7) + … + 1/(99 × 101)。</p>
+<p><strong>解题过程</strong></p>
+<p>分母为相邻奇数乘积，套 1/[(2k - 1)(2k + 1)] = (<span class="math-inline">\(\displaystyle \frac{1}{2}\)</span>)·[1/(2k - 1) - 1/(2k + 1)]： 原式 = (<span class="math-inline">\(\displaystyle \frac{1}{2}\)</span>)·[(1 - <span class="math-inline">\(\displaystyle \frac{1}{3}\)</span>) + (<span class="math-inline">\(\displaystyle \frac{1}{3}\)</span> - <span class="math-inline">\(\displaystyle \frac{1}{5}\)</span>) + … + (<span class="math-inline">\(\displaystyle \frac{1}{99}\)</span> - <span class="math-inline">\(\displaystyle \frac{1}{101}\)</span>)] 抵消后 = (<span class="math-inline">\(\displaystyle \frac{1}{2}\)</span>)·(1 - <span class="math-inline">\(\displaystyle \frac{1}{101}\)</span>) = (<span class="math-inline">\(\displaystyle \frac{1}{2}\)</span>)·(<span class="math-inline">\(\displaystyle \frac{100}{101}\)</span>) =<strong><span class="math-inline">\(\displaystyle \frac{50}{101}\)</span></strong></p>
+<p><strong>方法点拨</strong>：拆项多出的系数 <span class="math-inline">\(\displaystyle \frac{1}{2}\)</span> 不能漏，否则结果会扩大一倍。</p></div>
+<div class="example-box callout" id="example-box-49"><p class="callout-title">计算题·较难｜三项乘积裂项</p><p><strong>题目</strong>：计算 1/(1 × 2 × 3) + 1/(2 × 3 × 4) + … + 1/(8 × 9 × 10)。</p>
+<p><strong>解题过程</strong></p>
+<p>套 1/[k(k + 1)(k + 2)] = (<span class="math-inline">\(\displaystyle \frac{1}{2}\)</span>)·[1/(k(k + 1)) - 1/((k + 1)(k + 2))]： 原式 = (<span class="math-inline">\(\displaystyle \frac{1}{2}\)</span>)·[1/(1 × 2) - 1/(9 × 10)] = (<span class="math-inline">\(\displaystyle \frac{1}{2}\)</span>)·(<span class="math-inline">\(\displaystyle \frac{1}{2}\)</span> - <span class="math-inline">\(\displaystyle \frac{1}{90}\)</span>) = (<span class="math-inline">\(\displaystyle \frac{1}{2}\)</span>)·(<span class="math-inline">\(\displaystyle \frac{44}{90}\)</span>) =<strong><span class="math-inline">\(\displaystyle \frac{11}{45}\)</span></strong></p></div>
+<div class="pitfall callout" id="pitfall-6"><p class="callout-title">易错提醒（裂项）</p><p>1.<strong>系数还原</strong>：间隔 k、奇数乘积、三项乘积等模型拆项后都带 1/k 或 <span class="math-inline">\(\displaystyle \frac{1}{2}\)</span> 的系数，抵消完成后要乘回去。 2.<strong>看清剩余项</strong>：抵消后通常剩"首项正、末项负"，项数多时逐项核对首尾，不要多留或漏留。 3.<strong>先判结构再套公式</strong>：分母是乘积形式才考虑裂项；分母是和或差时一般不适用。</p></div>
+<h2 id="sec-31">二、换元法</h2>
+<p><strong>原理</strong>：把题目中重复出现、结构相同的某一部分式子用新字母代替，使项数减少、次数降低、结构变简单；解出新元后再回代求出原变量。核心是"整体看待、化繁为简"。</p>
+<p><strong>常见类型</strong></p>
+<div class="table-scroll"><table><thead><tr><th>类型</th><th>用法</th></tr></thead><tbody><tr><td>整体换元</td><td>把反复出现的二次式或多项式整体设为新元，常用于高次方程、因式分解</td></tr><tr><td>局部（根式、分式）换元</td><td>把根号内或分母上重复出现的式子设为新元，用于根式方程、分式方程</td></tr><tr><td>三角换元</td><td>含 √(1 - <span class="math-inline">\(x^{2}\)</span>)、√(1 + <span class="math-inline">\(x^{2}\)</span>) 等结构时用三角函数代换，多用于化简与求最值</td></tr><tr><td>均值换元</td><td>两个量的和为定值时，设它们关于平均数对称，简化对称式运算</td></tr></tbody></table></div>
+<div class="example-box callout" id="example-box-50"><p class="callout-title">解答题·初衔接｜整体换元解高次方程</p><p><strong>题目</strong>：解方程 (<span class="math-inline">\(x^{2}\)</span> - x)<span class="math-inline">\(^{2}\)</span> - 4(<span class="math-inline">\(x^{2}\)</span> - x) - 12 = 0。</p>
+<p><strong>解题过程</strong></p>
+<p><span class="math-inline">\(x^{2}\)</span> - x 反复出现，设 y = <span class="math-inline">\(x^{2}\)</span> - x，原方程化为 <span class="math-inline">\(y^{2}\)</span> - 4y - 12 = 0， 因式分解 (y - 6)(y + 2) = 0，y = 6 或 y = -2。 y = 6 时：<span class="math-inline">\(x^{2}\)</span> - x - 6 = 0，(x - 3)(x + 2) = 0 → x = 3 或 x = -2； y = -2 时：<span class="math-inline">\(x^{2}\)</span> - x + 2 = 0，判别式 Δ = 1 - 8 = -7 &lt; 0，无实数根。</p>
+<p>综上，实数根为<strong>x = 3，x = -2</strong>。</p></div>
+<div class="example-box callout" id="example-box-51"><p class="callout-title">解答题·初衔接｜换元进行因式分解</p><p><strong>题目</strong>：分解因式 (<span class="math-inline">\(x^{2}\)</span> + 5x + 2)(<span class="math-inline">\(x^{2}\)</span> + 5x + 8) + 8。</p>
+<p><strong>解题过程</strong></p>
+<p>两括号内都含 <span class="math-inline">\(x^{2}\)</span> + 5x，设 y = <span class="math-inline">\(x^{2}\)</span> + 5x + 2，则第二个括号为 y + 6。 原式 = y(y + 6) + 8 = <span class="math-inline">\(y^{2}\)</span> + 6y + 8 = (y + 2)(y + 4)。 回代： = (<span class="math-inline">\(x^{2}\)</span> + 5x + 4)(<span class="math-inline">\(x^{2}\)</span> + 5x + 6) =<strong>(x + 1)(x + 4)(x + 2)(x + 3)</strong></p></div>
+<div class="example-box callout" id="example-box-52"><p class="callout-title">解答题·初衔接｜分式方程局部换元</p><p><strong>题目</strong>：解方程 2/(<span class="math-inline">\(x^{2}\)</span> + x) + 1 = 3/(<span class="math-inline">\(x^{2}\)</span> + x)。</p>
+<p><strong>解题过程</strong></p>
+<p>分母 <span class="math-inline">\(x^{2}\)</span> + x 重复出现，设 y = <span class="math-inline">\(x^{2}\)</span> + x（需 y ≠ 0）。 原方程化为 <span class="math-inline">\(\displaystyle \frac{2}{y}\)</span> + 1 = <span class="math-inline">\(\displaystyle \frac{3}{y}\)</span> → 1 = <span class="math-inline">\(\displaystyle \frac{1}{y}\)</span> → y = 1（满足 y ≠ 0）。 回代：<span class="math-inline">\(x^{2}\)</span> + x = 1，即 <span class="math-inline">\(x^{2}\)</span> + x - 1 = 0，解得<strong>x = (-1 ± √5)/2</strong>。 检验：代入后分母均不为 0，两个根均有效。</p></div>
+<div class="example-box callout" id="example-box-53"><p class="callout-title">解答题·初衔接｜根式换元</p><p><strong>题目</strong>：解方程 √(x + 2) = x。</p>
+<p><strong>解题过程</strong></p>
+<p>设 y = √(x + 2)，由算术平方根意义知 y ≥ 0，且 x = <span class="math-inline">\(y^{2}\)</span> - 2。 原方程化为 y = <span class="math-inline">\(y^{2}\)</span> - 2，即 <span class="math-inline">\(y^{2}\)</span> - y - 2 = 0，(y - 2)(y + 1) = 0。 由 y ≥ 0 舍去 y = -1，得 y = 2 → √(x + 2) = 2，平方得 x + 2 = 4，<strong>x = 2</strong>。 检验：√(2 + 2) = 2 = x ✔</p></div>
+<div class="pitfall callout" id="pitfall-7"><p class="callout-title">易错提醒（换元）</p><p>1.<strong>标明新元范围</strong>：根式换元时新元非负，分式换元时新元不能为 0，范围限制直接影响取舍。 2.<strong>务必回代</strong>：求出新元后一定要代回原变量，不能把新元的结果当最终答案。 3.<strong>注意检验</strong>：分式方程、根式方程换元求解后要代回原方程，检查是否产生增根。</p></div>
+<h2 id="sec-32">课后练习与参考答案</h2>
+<ol><li>计算 1/(2 × 4) + 1/(4 × 6) + 1/(6 × 8) + … + 1/(20 × 22)。 <strong>答</strong>：分母为间隔 2 的乘积，用 1/[n(n + 2)] = (<span class="math-inline">\(\displaystyle \frac{1}{2}\)</span>)·(1/n - 1/(n + 2))，n 取 2, 4, …, 20。原式 = (<span class="math-inline">\(\displaystyle \frac{1}{2}\)</span>)·(<span class="math-inline">\(\displaystyle \frac{1}{2}\)</span> - <span class="math-inline">\(\displaystyle \frac{1}{22}\)</span>) = (<span class="math-inline">\(\displaystyle \frac{1}{2}\)</span>)·(<span class="math-inline">\(\displaystyle \frac{10}{22}\)</span>) =<strong><span class="math-inline">\(\displaystyle \frac{5}{22}\)</span></strong>。</li><li>解方程 (<span class="math-inline">\(x^{2}\)</span> - 2x)<span class="math-inline">\(^{2}\)</span> - 3(<span class="math-inline">\(x^{2}\)</span> - 2x) - 4 = 0。 <strong>答</strong>：设 y = <span class="math-inline">\(x^{2}\)</span> - 2x → <span class="math-inline">\(y^{2}\)</span> - 3y - 4 = 0 → y = 4 或 y = -1。y = 4 时 <span class="math-inline">\(x^{2}\)</span> - 2x = 4，解得 x = 1 ± √5；y = -1 时 (x - 1)<span class="math-inline">\(^{2}\)</span> = 0 → x = 1。综上<strong>x = 1，x = 1 + √5，x = 1 - √5</strong>。</li></ol>
+<hr>
+<h1 id="sec-33">数与运算 11　定义新运算</h1>
+<p>定义新运算，是题目临时规定一种符号（※、△、◇、* 等）的运算规则，要求按这条规则完成计算。符号本身没有固定含义，含义完全由题目给出，所以读题第一步不是动算，而是把规则翻译成"先取哪个数、先做什么运算"。</p>
+<p>例：a※b = 3a - 2b + 1，表示取左边的数乘 3、右边的数乘 2，前减后再加 1。求 5※4 就把 a 换 5、b 换 4：3 × 5 - 2 × 4 + 1 = 8。</p>
+<div class="keypoint callout" id="keypoint-7"><p class="callout-title">三个必须建立的认识</p><p>1.<strong>a、b 是"位置"不是"数"</strong>：a 始终代表符号左边的数，b 代表右边的数，不能随意对调。 2.<strong>新运算不一定满足交换律和结合律</strong>：a※b 与 b※a 往往不等，(a※b)※c 与 a※(b※c) 也往往不等。 3.<strong>运算顺序仍按四则运算</strong>：先算括号内，同级从左到右。</p>
+<p>判断是否"对称"：把 a、b 交换后式子不变（如 a × b、a + b、<span class="math-inline">\(a^{2}\)</span> + <span class="math-inline">\(b^{2}\)</span>），结果与顺序无关；出现 2a - b、a ÷ b 这类<strong>有方向</strong>的结构，顺序就会影响结果。</p></div>
+<h2 id="sec-34">解题四步法</h2>
+<div class="table-scroll"><table><thead><tr><th>步骤</th><th>做法</th></tr></thead><tbody><tr><td>① 读规则、标位置</td><td>圈出规则中的字母，写清"左边取什么、右边取什么、先乘还是先加"，必要时用箭头标注</td></tr><tr><td>② 对号入座、整体代入</td><td>代入负数或分数时，先用括号把整个数括起来再算，避免符号丢失</td></tr><tr><td>③ 按序计算、一步一行</td><td>先括号内，再先乘方、后乘除、最后加减，每步单独成行便于自查</td></tr><tr><td>④ 回代验算</td><td>把结果代回原规则；反求未知数时把解代回等式两边分别算，两边相等才算完成</td></tr></tbody></table></div>
+<div class="example-box callout" id="example-box-54"><p class="callout-title">计算题·基础｜直接代入（判断交换律）</p><p><strong>题目</strong>：规定 a※b = 3a - 2b + 1，求 5※4 与 4※5。</p>
+<p><strong>解题过程</strong></p>
+<p>5※4 = 3 × 5 - 2 × 4 + 1 = 15 - 8 + 1 =<strong>8</strong> 4※5 = 3 × 4 - 2 × 5 + 1 = 12 - 10 + 1 =<strong>3</strong></p>
+<p><strong>方法点拨</strong>：两个结果不同，说明这条运算不满足交换律。看规则中 a、b 的位置是否对称即可提前判断。</p></div>
+<div class="example-box callout" id="example-box-55"><p class="callout-title">计算题·中等｜连续运算先看括号</p><p><strong>题目</strong>：规定 a◇b = a × b - (a + b)，求 (3◇4)◇5。</p>
+<p><strong>解题过程</strong></p>
+<p>先算括号内：3◇4 = 3 × 4 - (3 + 4) = 12 - 7 = 5 再算外层：(3◇4)◇5 = 5◇5 = 5 × 5 - (5 + 5) = 25 - 10 =<strong>15</strong></p>
+<p><strong>方法点拨</strong>：若写成 3◇(4◇5)，则 4◇5 = 20 - 9 = 11，3◇11 = 33 - 14 = 19，与 15 不同——连续运算必须先看括号，再按从左到右推进。</p></div>
+<div class="example-box callout" id="example-box-56"><p class="callout-title">解答题·较难｜整体相加不求单个参数</p><p><strong>题目</strong>：规定 a△b = ma + nb（m、n 为常数）。已知 2△3 = 13，3△2 = 12，求 5△5。</p>
+<p><strong>解题过程</strong></p>
+<p>按规则翻译成方程组：2m + 3n = 13，3m + 2n = 12。 所求 5△5 = 5m + 5n，恰好是两式之和：(2m + 3n) + (3m + 2n) = 13 + 12，即 5m + 5n =<strong>25</strong>。</p>
+<p><strong>方法点拨</strong>：先比较"要什么"和"有什么"，能整体相加就不必硬解方程组；必须分别求参数时再联立并回代检验。</p></div>
+<div class="example-box callout" id="example-box-57"><p class="callout-title">解答题·中等｜新运算进入方程</p><p><strong>题目</strong>：规定 a<em>b = 2a + 3b。若 x</em>3 = 3*x，求 x。</p>
+<p><strong>解题过程</strong></p>
+<p>x<em>3 = 2x + 3 × 3 = 2x + 9；3</em>x = 2 × 3 + 3x = 6 + 3x 由 2x + 9 = 6 + 3x 得<strong>x = 3</strong>。检验：3*3 = 2 × 3 + 3 × 3 = 15，两边相等。</p>
+<p><strong>方法点拨</strong>：新运算出现在方程里时，先"化运算为代数式"，方程立刻回到熟悉形式。</p></div>
+<div class="example-box callout" id="example-box-58"><p class="callout-title">计算题·中等｜递推与规律（阶乘）</p><p><strong>题目</strong>：规定 1! = 1，且 (n + 1)! = (n + 1) × n!。求 5! 与 5! ÷ 4!。</p>
+<p><strong>解题过程</strong></p>
+<p>2! = 2 × 1 = 2，3! = 3 × 2 = 6，4! = 4 × 6 = 24，5! = 5 × 24 =<strong>120</strong> 5! ÷ 4! = 120 ÷ 24 =<strong>5</strong></p>
+<p><strong>方法点拨</strong>：由 5! = 5 × 4! 直接约去 4! 更快——递推题的效率来自看清结构，而不是多算几层。</p></div>
+<div class="example-box callout" id="example-box-59"><p class="callout-title">计算题·较难｜与负数、乘方结合</p><p><strong>题目</strong>：规定 a▲b = <span class="math-inline">\(a^{2}\)</span> - 2ab，求 (-2)▲3 与 3▲(-2)。</p>
+<p><strong>解题过程</strong></p>
+<p>(-2)▲3 = <span class="math-inline">\((-2)^{2}\)</span> - 2 × (-2) × 3 = 4 - (-12) = 4 + 12 =<strong>16</strong> 3▲(-2) = <span class="math-inline">\(3^{2}\)</span> - 2 × 3 × (-2) = 9 - (-12) = 9 + 12 =<strong>21</strong></p>
+<p><strong>方法点拨</strong>：规则对 a、b 不对称，两题只差代入位置结果却差 5。先算乘方，再算乘法，最后把"减负数"改写成加法。</p></div>
+<div class="pitfall callout" id="pitfall-8"><p class="callout-title">易错提醒</p><div class="table-scroll"><table><thead><tr><th>易错表现</th><th>出错原因</th><th>正确做法</th></tr></thead><tbody><tr><td>直接把 a、b 位置对调求值</td><td>误以为新运算满足交换律</td><td>按位置代入，必要时两种顺序都算再比较</td></tr><tr><td>连续运算漏看括号</td><td>忽略"括号优先、同级从左到右"</td><td>先标出括号，再逐层计算，一步一行</td></tr><tr><td>负数代入不加括号，-<span class="math-inline">\(2^{2}\)</span> 与 (-2)<span class="math-inline">\(^{2}\)</span> 混用</td><td>符号与乘方先后混淆</td><td>代入即加括号，先乘方再乘除</td></tr><tr><td>反求未知数后不检验</td><td>缺少验算习惯</td><td>把解代回等式两边分别计算，确认相等再作答</td></tr></tbody></table></div></div>
+<h2 id="sec-35">举一反三（附答案）</h2>
+<ol><li>a※b = 2a + b - 3，求 (-3)※5。<strong>答</strong>：2 × (-3) + 5 - 3 =<strong>-4</strong>。</li><li>a☆b = <span class="math-inline">\(a^{2}\)</span> - 2b，求 3☆(1☆2)。<strong>答</strong>：1☆2 = 1 - 4 = -3；3☆(-3) = 9 + 6 =<strong>15</strong>。</li><li>a△b = 2a + 3b，若 x△2 = 2△x，求 x。<strong>答</strong>：2x + 6 = 4 + 3x →<strong>x = 2</strong>（两边都得 10）。</li><li>a●b = (a + b) ÷ (a - b)，求 6●2 与 2●6。<strong>答</strong>：8 ÷ 4 =<strong>2</strong>；8 ÷ (-4) =<strong>-2</strong>。</li><li>g(1) = 3，g(n) = g(n - 1) + 4，求 g(10)。<strong>答</strong>：3 + 9 × 4 =<strong>39</strong>。</li><li>a◆b 表示 a × b 的个位数字，求 (7◆3)◆4。<strong>答</strong>：7 × 3 = 21 → 1；1◆4 →<strong>4</strong>。</li></ol>
+<hr>
+</div>
+</article>
+
+</body>
+</html>
