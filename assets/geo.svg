@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 250" fill="none">
+<defs><pattern id="g" width="17" height="17" patternUnits="userSpaceOnUse"><path d="M17 0H0V17" stroke="#a4ccc6" stroke-width="1"/></pattern></defs>
+<circle cx="235" cy="123" r="116" fill="#b8e5da"/>
+<g transform="rotate(-12 203 128)" stroke="#154359" stroke-width="2.4" stroke-linejoin="round">
+<rect x="107" y="35" width="173" height="196" rx="9" fill="#116f67"/>
+<rect x="98" y="26" width="173" height="196" rx="9" fill="#fffefa"/>
+<path fill="url(#g)" stroke="none" d="M108 40H262V212H108Z"/>
+<path d="M127 26V222" stroke="#f09c7a" stroke-width="1.5"/>
+<path d="M95 46H110M95 69H110M95 92H110M95 115H110M95 138H110M95 161H110M95 184H110M95 207H110" stroke-width="5" stroke-linecap="round"/>
+<path d="M150 167L189 71L243 167Z" fill="#65cabe" fill-opacity=".62"/>
+<path d="M189 71V167M189 155H201V167" stroke-dasharray="4 3"/>
+<circle cx="189" cy="71" r="4" fill="#e76946"/><circle cx="150" cy="167" r="4" fill="#e76946"/><circle cx="243" cy="167" r="4" fill="#e76946"/>
+<g fill="#154359" stroke="none" font-family="Georgia" font-size="18" font-style="italic"><text x="184" y="58">A</text><text x="139" y="188">B</text><text x="239" y="188">C</text><text x="174" y="131">h</text></g></g>
+<g stroke="#153f53" stroke-width="2.6" stroke-linejoin="round" transform="rotate(9 326 123)">
+<path d="M280 78V207H406Z M301 130V186H356Z" fill="#ffcf63" fill-rule="evenodd"/>
+<path d="M280 93h10M280 107h6M280 121h10M280 135h6M280 149h10M280 163h6M280 177h10M280 191h6" stroke-width="1.8"/>
+</g>
+<g transform="rotate(36 308 103)" stroke="#163e52" stroke-width="2.4"><rect x="298" y="18" width="21" height="135" rx="4" fill="#f78158"/><path d="M298 152L308.5 183L319 152Z" fill="#ffead5"/><path d="M305 173H312L308.5 183Z" fill="#143c52"/><path d="M298 34H319V44H298Z" fill="#faf7ea"/><path d="M306 45V151" stroke="#fff" stroke-width="3"/></g>
+<g stroke="#14796e" stroke-width="3.6" stroke-linecap="round"><path d="M46 92H70M58 80V104M368 46L383 61M383 46L368 61"/><circle cx="55" cy="180" r="9"/></g><circle cx="342" cy="227" r="5" fill="#ef7251"/>
+</svg>
